@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon Support</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="logo" aria-hidden="true">B</div>
+    <div><h1>Beacon Support</h1><p id="status">AI assistant ready</p></div>
+    <button id="clear" type="button">Clear chat</button>
+  </header>
+  <section id="chat" role="log" aria-live="polite">
+    <div id="welcome"><h2>How can we help?</h2><p>Type a question, or press Speak and say it. Conversations are saved for service review.</p></div>
+  </section>
+  <p id="notice" role="alert"></p>
+  <form id="form">
+    <button id="mic" type="button" aria-pressed="false">🎤 Speak</button>
+    <textarea id="input" rows="1" maxlength="4000" placeholder="Ask anything" aria-label="Your message"></textarea>
+    <button id="send">Send</button>
+  </form>
+</main>
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
