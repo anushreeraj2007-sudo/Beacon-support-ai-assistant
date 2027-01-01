@@ -1,149 +1,351 @@
 
-// Speech-to-text (Web Speech API) and text-to-speech (SpeechSynthesis)
+// Speech-to-text and text-to-speech using Web Speech API
+
 const Voice = (() => {
   const Recognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
-  const errors = {
-    "not-allowed":
-      "Microphone permission was denied. Allow it in your browser settings, or type instead.",
-    "service-not-allowed":
-      "Speech recognition is blocked in this browser. Please type instead.",
-    "no-speech":
-      "No speech was heard. Press Speak and try again.",
-    "audio-capture":
-      "No microphone was found.",
-    "network":
-      "Speech recognition needs a network connection."
-  };
-
-  let active = null;
-  let button = null;
-
-  // Available voice input languages
-  const languages = {
+  const LANGUAGES = {
     english: "en-IN",
     tamil: "ta-IN"
   };
 
-  // Default language
-  let selectedLanguage = languages.english;
+  const errors = {
+    "not-allowed":
+      "Microphone permission denied. Allow microphone access in browser settings.",
+    "service-not-allowed":
+      "Speech recognition is blocked by your browser.",
+    "no-speech":
+      "No speech detected. Please try speaking again.",
+    "audio-capture":
+      "No microphone detected.",
+    "network":
+      "Speech recognition requires an internet connection.",
+    "language-not-supported":
+      "This language is not supported by your speech recognition service."
+  };
 
-  function setLanguage(language) {
-    if (language === "tamil") {
-      selectedLanguage = languages.tamil;
-    } else {
-      selectedLanguage = languages.english;
-    }
-  }
+  let activeRecognition = null;
+  let activeButton = null;
+  let activeUtterance = null;
+  let speechRequest = 0;
+
+  // -----------------------------------------
+  // SPEECH RECOGNITION
+  // -----------------------------------------
 
   function listen({ onText, onState, onError }) {
     if (!Recognition) {
-      return onError(
-        "Voice input is not supported here. Try Chrome or Edge, or type."
+      onError(
+        "Voice recognition is unavailable. Please use a supported browser."
       );
-    }
-
-    if (active) {
-      active.stop();
       return;
     }
 
-    const rec = new Recognition();
+    if (activeRecognition) {
+      stopListening();
+      return;
+    }
 
-    // Use the selected recognition language
-    rec.lang = selectedLanguage;
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
+    const recognition = new Recognition();
 
-    rec.onresult = e => {
-      const transcript = [...e.results]
-        .map(result => result[0].transcript)
-        .join("");
+    recognition.lang = LANGUAGES.english;
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    activeRecognition = recognition;
+
+    recognition.onstart = () => {
+      onState(true);
+    };
+
+    recognition.onresult = event => {
+      let transcript = "";
+
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
 
       onText(transcript);
     };
 
-    rec.onerror = e => {
-      if (e.error !== "aborted") {
+    recognition.onerror = event => {
+      if (event.error !== "aborted") {
         onError(
-          errors[e.error] ||
-          "Voice recognition failed. Please try again."
+          errors[event.error] ||
+          "Speech recognition failed. Please try again."
         );
       }
     };
 
-    rec.onend = () => {
-      active = null;
-      onState(false);
+    recognition.onend = () => {
+      if (activeRecognition === recognition) {
+        activeRecognition = null;
+        onState(false);
+      }
     };
 
     try {
-      rec.start();
-      active = rec;
-      onState(true);
-    } catch {
-      active = null;
+      recognition.start();
+    } catch (error) {
+      activeRecognition = null;
       onState(false);
-      onError("Could not start the microphone.");
+      onError("Could not start microphone. Please try again.");
     }
   }
+
+  function stopListening() {
+    if (!activeRecognition) return;
+
+    try {
+      activeRecognition.stop();
+    } catch (error) {
+      console.warn("Could not stop recognition:", error);
+    }
+  }
+
+  function abort() {
+    const recognition = activeRecognition;
+    activeRecognition = null;
+
+    if (recognition) {
+      try {
+        recognition.abort();
+      } catch (error) {
+        console.warn("Could not abort recognition:", error);
+      }
+    }
+  }
+
+  // -----------------------------------------
+  // LANGUAGE DETECTION
+  // -----------------------------------------
+
+  function containsTamil(text) {
+    return /[\u0B80-\u0BFF]/.test(text);
+  }
+
+  function getAvailableVoices() {
+    if (!("speechSynthesis" in window)) {
+      return [];
+    }
+
+    return window.speechSynthesis.getVoices();
+  }
+
+  function waitForVoices() {
+    return new Promise(resolve => {
+      const voices = getAvailableVoices();
+
+      if (voices.length > 0) {
+        resolve(voices);
+        return;
+      }
+
+      const synthesis = window.speechSynthesis;
+      let finished = false;
+
+      const complete = () => {
+        if (finished) return;
+
+        finished = true;
+
+        synthesis.removeEventListener(
+          "voiceschanged",
+          handleVoicesChanged
+        );
+
+        resolve(getAvailableVoices());
+      };
+
+      const handleVoicesChanged = () => {
+        complete();
+      };
+
+      synthesis.addEventListener(
+        "voiceschanged",
+        handleVoicesChanged
+      );
+
+      setTimeout(complete, 2000);
+    });
+  }
+
+  function findTamilVoice(voices) {
+    return (
+      voices.find(voice =>
+        voice.lang.toLowerCase() === "ta-in"
+      ) ||
+      voices.find(voice =>
+        voice.lang.toLowerCase().startsWith("ta-")
+      )
+    );
+  }
+
+  function findEnglishVoice(voices) {
+    return (
+      voices.find(voice =>
+        voice.lang.toLowerCase() === "en-in"
+      ) ||
+      voices.find(voice =>
+        voice.lang.toLowerCase().startsWith("en-")
+      )
+    );
+  }
+
+  // -----------------------------------------
+  // PLAY BUTTON ANIMATION
+  // -----------------------------------------
+
+  function setPlaying(button) {
+    if (!button) return;
+
+    button.textContent = "■ Stop";
+    button.classList.add("playing");
+    button.setAttribute("aria-pressed", "true");
+    button.setAttribute("aria-label", "Stop AI response");
+  }
+
+  function resetButton(button) {
+    if (!button) return;
+
+    button.textContent = "▶ Play";
+    button.classList.remove("playing");
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", "Play AI response");
+  }
+
+  // -----------------------------------------
+  // STOP PLAYBACK
+  // -----------------------------------------
 
   function stopSpeaking() {
-    window.speechSynthesis?.cancel();
+    speechRequest++;
 
-    if (button) {
-      button.textContent = "▶ Play";
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
 
-    button = null;
+    resetButton(activeButton);
+
+    activeButton = null;
+    activeUtterance = null;
   }
 
-  function toggleSpeech(text, btn) {
-    const same = button === btn;
+  // -----------------------------------------
+  // PLAY AI RESPONSE
+  // -----------------------------------------
+
+  async function toggleSpeech(
+    text,
+    button,
+    onWarning = () => {}
+  ) {
+    if (!("speechSynthesis" in window)) {
+      onWarning(
+        "Text-to-speech is not supported by this browser."
+      );
+      return;
+    }
+
+    if (activeButton === button) {
+      stopSpeaking();
+      return;
+    }
 
     stopSpeaking();
 
-    if (same) return;
+    const request = speechRequest;
+    const tamil = containsTamil(text);
 
-    const speech = new SpeechSynthesisUtterance(text);
+    activeButton = button;
+    setPlaying(button);
 
-    // Select Tamil or English voice based on the text
-    speech.lang = /[\u0B80-\u0BFF]/.test(text)
-      ? "ta-IN"
-      : "en-IN";
+    const voices = await waitForVoices();
 
-    // Try to select a matching installed browser voice
-    const voices = window.speechSynthesis.getVoices();
+    // Ignore outdated requests.
+    if (request !== speechRequest) return;
 
-    const matchingVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith(
-        speech.lang.toLowerCase()
-      )
-    );
+    const selectedVoice = tamil
+      ? findTamilVoice(voices)
+      : findEnglishVoice(voices);
 
-    if (matchingVoice) {
-      speech.voice = matchingVoice;
+    if (tamil && !selectedVoice) {
+      stopSpeaking();
+
+      onWarning(
+        "Tamil voice is not available in this browser. Please use Microsoft Edge."
+      );
+
+      return;
     }
 
-    speech.onend = speech.onerror = () => {
-      if (button === btn) {
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = tamil
+      ? LANGUAGES.tamil
+      : LANGUAGES.english;
+
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    activeUtterance = utterance;
+
+    utterance.onstart = () => {
+      if (request === speechRequest) {
+        setPlaying(button);
+      }
+    };
+
+    utterance.onend = () => {
+      if (
+        request === speechRequest &&
+        activeUtterance === utterance
+      ) {
         stopSpeaking();
       }
     };
 
-    button = btn;
-    btn.textContent = "■ Stop";
+    utterance.onerror = event => {
+      if (
+        request === speechRequest &&
+        activeUtterance === utterance
+      ) {
+        stopSpeaking();
 
-    window.speechSynthesis.speak(speech);
+        if (
+          event.error !== "canceled" &&
+          event.error !== "interrupted"
+        ) {
+          onWarning(
+            "Could not play the audio. Please try again."
+          );
+        }
+      }
+    };
+
+    window.speechSynthesis.speak(utterance);
   }
+
+  // -----------------------------------------
+  // PUBLIC FUNCTIONS
+  // -----------------------------------------
 
   return {
     listen,
-    setLanguage,
+    stopListening,
+    abort,
     toggleSpeech,
     stopSpeaking,
-    abort: () => active?.abort()
+    containsTamil,
+    isSupported: () => Boolean(Recognition),
+    getAvailableVoices
   };
 })();
