@@ -1,37 +1,49 @@
-# Beacon Support – AI Customer Support Assistant
+# 🦇 Beacon Support – AI Customer Support Assistant
 
-Beacon Support is an AI-powered customer support chat application that allows users to interact with an AI assistant through text and voice. It provides multilingual responses, including English and Tamil, and stores conversation interactions in a PostgreSQL database for service review.
+Beacon Support is an AI-powered customer support application that enables customers to interact with an intelligent assistant through text and voice. Powered by Google Gemini, it provides context-aware, multilingual responses, including English and Tamil.
 
-The application features a modern chat interface with animated Aurora backgrounds and interactive cursor-following particle effects.
+The application uses FastAPI for its backend, PostgreSQL for storing customer interactions, and a modern interactive frontend designed with an animated Midnight Aurora theme.
+
+Meet **Zynova**, the application's tiny magical vampire bat mascot, who brings personality to the customer support experience through interactive animations and reactions.
 
 **No login required.**
 
-## Features
+## ✨ Features
 
-- **AI-powered responses:** Uses Google Gemini to generate context-aware answers.
-- **Multilingual support:** Automatically responds in the language of the customer's message, including Tamil and English.
-- **Text-based chat:** Users can ask questions through a simple chat interface.
+- **AI-powered responses:** Uses Google Gemini API to generate context-aware customer support answers.
+- **Multilingual support:** Responds in the language of the customer's message, including Tamil and English.
+- **Text-based chat:** Allows customers to submit questions through an interactive chat interface.
 - **Voice input:** Uses the browser's Web Speech API to recognize spoken messages.
-- **Text-to-speech:** Reads AI responses aloud using the browser's SpeechSynthesis API, with automatic voice selection based on the response language.
+- **Text-to-speech:** Reads AI responses aloud using the browser's SpeechSynthesis API.
+- **Automatic voice selection:** Selects an available speech voice based on the response language.
 - **Conversation history:** Stores customer queries and AI responses in PostgreSQL.
 - **Session management:** Maintains conversation context using session IDs.
-- **Modern interface:** Includes an animated Aurora background, cursor-following particles, interactive effects and responsive styling.
-- **Clear chat:** Allows users to start a fresh conversation.
+- **Request tracking:** Uses request IDs to prevent duplicate processing and responses.
+- **Zynova interactive mascot:** Features animated wings, eye tracking, idle movements and interactive reactions.
+- **Midnight Aurora interface:** Includes a dark-themed animated background and subtle visual effects.
+- **Cursor effects:** Includes interactive cursor-following particles.
+- **Magical shine animation:** Displays subtle diagonal shine effects when messages are sent and AI responses are received.
+- **Responsive interface:** Designed for different screen sizes.
+- **Clear chat:** Allows customers to start a fresh conversation.
 
-## Technology Stack
+## 🛠️ Technology Stack
 
 | Component | Technology |
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript |
-| Backend | Python, Flask (REST API) |
+| Backend | Python, FastAPI |
+| ASGI Server | Uvicorn |
 | AI Integration | Google Gemini API |
 | Database | PostgreSQL |
 | Database Connector | Psycopg 3 |
-| Voice Recognition | Web Speech API |
+| HTML Templates | Jinja2 |
+| Voice Recognition | Browser Web Speech API |
 | Speech Output | SpeechSynthesis API |
+| Interactive Mascot | HTML, CSS and JavaScript |
 | Development Environment | Visual Studio Code |
+| Version Control | Git and GitHub |
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 ai-support-assistant/
@@ -53,16 +65,22 @@ ai-support-assistant/
 │   ├── css/
 │   │   └── style.css
 │   │
-│   └── js/
-│       ├── chat.js
-│       ├── voice.js
-│       └── cursor-effects.js
+│   ├── js/
+│   │   ├── chat.js
+│   │   ├── voice.js
+│   │   ├── cursor-effects.js
+│   │   └── zynova.js
+│   │
+│   ├── images/
+│   │   └── zynova.png
+│   │
+│   └── favicon.svg
 │
 └── tests/
     └── test_app.py
 ```
 
-## Installation and Setup
+## 🚀 Installation and Setup
 
 ### Prerequisites
 
@@ -86,12 +104,12 @@ cd Beacon-support-ai-assistant
 python -m venv .venv
 ```
 
-Activate it:
+Activate the environment.
 
 **Windows PowerShell:**
 
 ```powershell
-..\.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
 **Linux/macOS:**
@@ -110,7 +128,7 @@ python -m pip install -r requirements.txt
 
 Create a `.env` file in the project root using `.env.example` as a reference.
 
-Configure the following values according to your local setup:
+Configure your Gemini API and PostgreSQL credentials according to your application configuration.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -123,19 +141,13 @@ DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Do not upload `.env` to GitHub. Keep API keys and database credentials private.
+**Important:** Never upload your `.env` file or expose API keys and database credentials on GitHub.
 
 ### 5. Configure PostgreSQL
 
-Create the PostgreSQL database and user according to your configuration.
+Create a PostgreSQL database and configure its credentials in your `.env` file.
 
-The application initializes the required interaction table through the database module.
-
-Run:
-
-```bash
-python -m backend.database
-```
+The application initializes the required interaction table through its database module during application startup.
 
 ### 6. Start the Application
 
@@ -143,42 +155,92 @@ python -m backend.database
 python app.py
 ```
 
-Open the application in your browser:
+Alternatively, start the application using Uvicorn:
 
-```text
-http://localhost:5000
+```bash
+uvicorn app:app --reload
 ```
 
-## Application Workflow
+Open your browser:
 
-1. The customer enters a message or uses the Speak option.
-2. The Flask backend receives the request through the REST API.
-3. The backend validates the request and retrieves relevant conversation context.
-4. The AI service sends the prompt to Google Gemini.
-5. Gemini generates a response in the language of the customer's message.
-6. The customer receives the response through the chat interface.
-7. The interaction is stored in PostgreSQL for service review.
-8. The customer can use speech playback to listen to the response.
+```text
+http://127.0.0.1:5000
+```
 
-## Voice Support
+## 🔄 Application Workflow
+
+1. The customer opens Beacon Support without requiring an account.
+2. The customer enters a message or uses the voice input feature.
+3. The FastAPI backend receives the request through the REST API.
+4. The backend validates the message and retrieves relevant conversation history from PostgreSQL.
+5. The AI service sends the conversation context and customer query to Google Gemini.
+6. Gemini generates a context-aware response in the customer's language.
+7. The response is returned to the frontend and displayed in the chat interface.
+8. The interaction is stored in PostgreSQL for service review.
+9. Zynova reacts to the interaction through its animation system.
+10. Customers can listen to AI responses using text-to-speech.
+
+## 🎙️ Voice Support
 
 Beacon Support provides browser-based voice interaction.
 
-**Voice Input**
-- Press the Speak button.
-- Speak your query.
-- Review the recognized text.
-- Press Send to submit it.
+### Voice Input
 
-**Voice Output**
-- AI responses can be played using the browser's speech synthesis.
-- Tamil responses use an available Tamil voice when supported by the browser.
+- Press the Speak button.
+- Allow microphone access when requested.
+- Speak your question.
+- The browser's Web Speech API recognizes the spoken message.
+- Review the recognized text and press Send.
+
+### Voice Output
+
+- AI responses can be played using the browser's SpeechSynthesis API.
 - English responses use an available English voice.
+- Tamil responses use an available Tamil voice when supported.
 - Play and Stop controls manage speech playback.
 
-Voice features depend on browser support and installed speech voices. Microphone access requires localhost or HTTPS. Browser speech services may process audio externally.
+**Note:** Voice functionality depends on browser support, microphone permissions and installed speech voices. Microphone access generally requires localhost or HTTPS. Browser speech recognition may rely on external browser services.
 
-## Database
+## 🦇 Meet Zynova
+
+Zynova is Beacon Support's interactive magical baby vampire bat mascot.
+
+The mascot adds a playful and engaging experience to the customer support interface.
+
+### Zynova Features
+
+- Animated baby vampire bat appearance.
+- Slim body and detailed wing design.
+- Expressive purple eyes.
+- Interactive eye movements and cursor tracking.
+- Natural idle animations.
+- Wrapped-wing resting animation.
+- Double-tap wing expansion.
+- Animated wing movements.
+- Small magical sparkles and visual reactions.
+- Interactive responses to chat activity.
+
+Zynova is designed to make the customer support experience more expressive and enjoyable.
+
+## 🌌 User Interface and Visual Experience
+
+Beacon Support uses a Midnight Aurora dark interface.
+
+### Interface Features
+
+- Animated Aurora-inspired background.
+- Dark navy and purple visual theme.
+- Interactive cursor-following particles.
+- Smooth chat message animations.
+- Subtle diagonal shine when sending messages.
+- Separate visual shine effect when receiving AI responses.
+- Interactive buttons and hover effects.
+- Responsive chat layout.
+- Custom application favicon.
+
+The visual effects are designed to complement the interface without significantly changing its background colours.
+
+## 🗄️ Database
 
 Beacon Support uses PostgreSQL to store customer interactions.
 
@@ -191,11 +253,25 @@ The interaction records include:
 - `timestamp`
 - `input_type`
 
-The database maintains conversation information for service review and contextual responses.
+The database supports conversation history, request tracking and service review.
 
-## Testing
+## 🔌 API Endpoints
 
-Run the automated tests using:
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Displays the chat application |
+| POST | `/api/chat` | Processes customer messages and returns AI responses |
+| GET | `/api/logs` | Retrieves local interaction logs |
+
+FastAPI also provides interactive API documentation when the application is running:
+
+```text
+http://127.0.0.1:5000/docs
+```
+
+## 🧪 Testing
+
+Run the automated tests:
 
 ```bash
 python -m pytest
@@ -203,53 +279,77 @@ python -m pytest
 
 The test suite checks application functionality using test configurations and mocked AI responses.
 
-Manual testing should also cover:
+### Manual Testing Checklist
 
 - [ ] Text-based conversations
-- [ ] Tamil and English responses
+- [ ] English responses
+- [ ] Tamil responses
 - [ ] Follow-up questions using conversation context
 - [ ] Voice input
 - [ ] Speech playback
 - [ ] Microphone permission handling
 - [ ] Clear chat functionality
-- [ ] Responsive mobile layout
+- [ ] Zynova animations
+- [ ] Zynova interactive reactions
+- [ ] Cursor-following particle effects
+- [ ] Send and receive shine animations
 - [ ] PostgreSQL interaction logging
+- [ ] Responsive mobile layout
 
-## Troubleshooting
-
-**AI response errors**
-- Check the Gemini API key.
-- Verify the configured model name.
-- Check internet connectivity and API availability.
-
-**Database connection errors**
-- Ensure PostgreSQL is running.
-- Verify database name, username, password and port.
-- Check that the database and required tables are initialized.
-
-**Microphone not working**
-- Check browser microphone permissions.
-- Use Chrome or Edge.
-- Ensure the application runs on localhost or HTTPS.
-
-**Tamil speech not working**
-- Check whether a Tamil speech voice is available in the browser.
-- Microsoft Edge may provide additional installed Windows speech voices.
-
-## Security and Deployment Considerations
+## 🛡️ Security and Deployment Considerations
 
 Before deploying publicly:
 
-- Use a production-grade WSGI server.
+- Use a production-grade ASGI server.
 - Enable HTTPS.
-- Add API rate limiting.
+- Configure API rate limiting.
 - Protect sensitive endpoints.
-- Secure database credentials and API keys.
-- Apply appropriate access controls to stored interaction logs.
+- Secure API keys and database credentials.
+- Apply appropriate access controls to interaction logs.
+- Validate and limit incoming requests.
 - Review data retention and privacy requirements.
+- Configure PostgreSQL securely.
+
+## 🐛 Troubleshooting
+
+**AI response errors**
+
+- Check the Gemini API key.
+- Verify the configured Gemini model.
+- Check internet connectivity and API availability.
+
+**Database connection errors**
+
+- Ensure PostgreSQL is running.
+- Verify database name, username, password and port.
+- Check database initialization.
+
+**Microphone not working**
+
+- Check browser microphone permissions.
+- Use a supported browser such as Chrome or Edge.
+- Ensure the application runs on localhost or HTTPS.
+
+**Tamil speech not working**
+
+- Check whether a Tamil speech voice is available.
+- Verify browser speech synthesis support.
+- Check installed Windows speech voices.
+
+**Zynova not appearing**
+
+- Check that the mascot JavaScript file is loaded.
+- Verify the image and static asset paths.
+- Check the browser console for JavaScript errors.
 
 ---
 
-**Repository:** [Beacon Support – GitHub](https://github.com/anushreeraj2007-sudo/Beacon-support-ai-assistant)
+## 🔗 Repository
 
-**Project:** AI-Based Customer Support Assistant
+[Beacon Support – GitHub Repository](https://github.com/anushreeraj2007-sudo/Beacon-support-ai-assistant)
+
+**Project Name:** Beacon Support – AI Customer Support Assistant
+
+**Mascot:** Zynova 🦇💜
+
+**Project Category:** Artificial Intelligence / Customer Support Automation

@@ -1,12 +1,10 @@
 
 import logging
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import psycopg
-from groq import Groq
-from fastapi import FastAPI, Request, UploadFile, File
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -28,23 +26,6 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
-
-GROQ_MODEL = "whisper-large-v3"
-
-# Keep uploads small for serverless deployment.
-MAX_AUDIO_SIZE = 4 * 1024 * 1024
-
-ALLOWED_AUDIO_EXTENSIONS = {
-    ".webm",
-    ".wav",
-    ".mp3",
-    ".mp4",
-    ".m4a",
-    ".ogg",
-    ".flac",
-    ".mpeg",
-    ".mpga",
-}
 
 
 # --------------------------------------------------
@@ -106,107 +87,8 @@ def create_app():
         )
 
     # --------------------------------------------------
-    # POST /api/transcribe
-    # Groq multilingual speech recognition
-    # --------------------------------------------------
-
-    def transcribe_audio(filename, audio_data, content_type):
-
-        api_key = os.getenv("GROQ_API_KEY")
-
-        if not api_key:
-            raise RuntimeError("Groq API key is not configured.")
-
-        client = Groq(api_key=api_key)
-
-        result = client.audio.transcriptions.create(
-            file=(
-                filename,
-                audio_data,
-                content_type,
-            ),
-            model=GROQ_MODEL,
-            response_format="json",
-            temperature=0.0,
-        )
-
-        return result.text.strip()
-
-    @app.post("/api/transcribe")
-    async def transcribe(file: UploadFile = File(...)):
-
-        filename = Path(file.filename or "recording.webm").name
-        extension = Path(filename).suffix.lower()
-
-        if extension not in ALLOWED_AUDIO_EXTENSIONS:
-            return error(
-                "Unsupported audio format. Please record again.",
-                400,
-            )
-
-        try:
-            audio_data = await file.read(MAX_AUDIO_SIZE + 1)
-
-        except Exception:
-            logger.exception("Audio upload failed")
-
-            return error(
-                "Could not read the audio recording.",
-                400,
-            )
-
-        finally:
-            await file.close()
-
-        if not audio_data:
-            return error("No audio was received.", 400)
-
-        if len(audio_data) > MAX_AUDIO_SIZE:
-            return error(
-                "Audio is too large. Please record a shorter message.",
-                413,
-            )
-
-        try:
-            transcript = await run_in_threadpool(
-                transcribe_audio,
-                filename,
-                audio_data,
-                file.content_type or "application/octet-stream",
-            )
-
-            if not transcript:
-                return error(
-                    "No speech detected. Please try again.",
-                    422,
-                )
-
-            return JSONResponse(
-                content={
-                    "transcript": transcript,
-                    "model": GROQ_MODEL,
-                }
-            )
-
-        except RuntimeError:
-            logger.exception("Groq configuration error")
-
-            return error(
-                "Speech recognition is not configured.",
-                503,
-            )
-
-        except Exception:
-            logger.exception("Groq transcription failed")
-
-            return error(
-                "Speech recognition failed. Please try again.",
-                502,
-            )
-
-    # --------------------------------------------------
     # POST /api/chat
-    # Existing AI chatbot - unchanged
+    # AI chatbot
     # --------------------------------------------------
 
     def process_chat(data):
@@ -339,7 +221,7 @@ def create_app():
 
     # --------------------------------------------------
     # GET /api/logs
-    # Existing local-only interaction logs
+    # Local-only interaction logs
     # --------------------------------------------------
 
     def get_logs():
