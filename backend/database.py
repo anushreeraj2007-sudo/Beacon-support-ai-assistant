@@ -1,5 +1,6 @@
 
 import logging
+import os
 from datetime import datetime, timezone
 
 import psycopg
@@ -18,17 +19,11 @@ logger = logging.getLogger(__name__)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS interactions (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
     request_id VARCHAR(255) NOT NULL UNIQUE,
-
     session_id VARCHAR(255) NOT NULL,
-
     customer_query TEXT NOT NULL,
-
     ai_response TEXT NOT NULL,
-
     timestamp TIMESTAMPTZ NOT NULL,
-
     input_type VARCHAR(10) NOT NULL
         CHECK (input_type IN ('Text', 'Voice'))
 );
@@ -39,33 +34,29 @@ ON interactions(session_id, id);
 
 
 # ==========================================
-# DATABASE CONNECTION
+# DATABASE CONNECTION - NEON ONLY
 # ==========================================
 
 def get_connection():
     """
-    Establish a PostgreSQL database connection.
+    Connect exclusively to Neon PostgreSQL.
 
-    Production:
-        Uses DATABASE_URL for Neon PostgreSQL.
-
-    Local development:
-        Uses the individual DB_CONFIG settings.
+    Local PostgreSQL fallback has been removed.
     """
 
-    database_url = getattr(config, "DATABASE_URL", "")
+    database_url = config.DATABASE_URL
 
-    if database_url:
-
-        return psycopg.connect(
-            database_url,
-            row_factory=dict_row,
-            connect_timeout=10,
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL is missing. "
+            "Configure your Neon PostgreSQL connection "
+            "in the environment variables."
         )
 
     return psycopg.connect(
-        **config.DB_CONFIG,
+        database_url,
         row_factory=dict_row,
+        connect_timeout=config.DATABASE_TIMEOUT,
     )
 
 
@@ -76,15 +67,10 @@ def get_connection():
 def _run(sql, params=()):
     """
     Execute a parameterized SQL query.
-
-    Automatically commits successful operations
-    and closes the database connection.
     """
 
     with get_connection() as db:
-
         with db.cursor() as cursor:
-
             cursor.execute(sql, params)
 
             if cursor.description:
@@ -99,17 +85,15 @@ def _run(sql, params=()):
 
 def init_db():
     """
-    Create required PostgreSQL tables and indexes.
-
+    Create required tables and indexes.
     Safe to call repeatedly.
     """
 
     with get_connection() as db:
-
         with db.cursor() as cursor:
             cursor.execute(SCHEMA)
 
-    logger.info("PostgreSQL database initialized successfully.")
+    logger.info("Neon PostgreSQL database initialized successfully.")
 
 
 # ==========================================
@@ -118,15 +102,12 @@ def init_db():
 
 def health_check():
     """
-    Verify that PostgreSQL is reachable.
+    Verify that Neon PostgreSQL is reachable.
     """
 
     with get_connection() as db:
-
         with db.cursor() as cursor:
-
             cursor.execute("SELECT 1 AS status")
-
             result = cursor.fetchone()
 
             return result["status"] == 1
@@ -139,9 +120,6 @@ def health_check():
 def find(request_id):
     """
     Find an existing interaction using request_id.
-
-    Returns a dictionary if found,
-    otherwise returns None.
     """
 
     rows = _run(
@@ -162,10 +140,8 @@ def find(request_id):
 
 def history(session_id, limit):
     """
-    Retrieve the latest conversation turns
-    for a particular session.
-
-    Returns conversations in chronological order.
+    Retrieve recent conversation turns
+    in chronological order.
     """
 
     rows = _run(
@@ -190,10 +166,6 @@ def history(session_id, limit):
 # ==========================================
 
 def now():
-    """
-    Generate the current UTC timestamp.
-    """
-
     return datetime.now(timezone.utc)
 
 
@@ -210,8 +182,7 @@ def save(
     input_type
 ):
     """
-    Save a customer query and AI response.
-
+    Save customer query and AI response.
     Duplicate request IDs are ignored.
     """
 
@@ -251,7 +222,7 @@ def recent(limit=100):
     Retrieve the most recent customer interactions.
     """
 
-    rows = _run(
+    return _run(
         """
         SELECT
             id,
@@ -266,23 +237,19 @@ def recent(limit=100):
         (limit,)
     )
 
-    return rows
-
 
 # ==========================================
 # TEST DATABASE MODULE
 # ==========================================
 
 if __name__ == "__main__":
-
     try:
-
-        print("Connecting to PostgreSQL...")
+        print("Connecting to Neon PostgreSQL...")
 
         if not health_check():
             raise RuntimeError("Database health check failed.")
 
-        print("Database connection successful!")
+        print("Neon database connection successful!")
 
         init_db()
 
@@ -291,9 +258,8 @@ if __name__ == "__main__":
         for row in recent():
             print(row)
 
-        print("\nPostgreSQL connection test successful!")
+        print("\nNeon PostgreSQL connection test successful!")
 
     except Exception:
-
         logger.exception("Database connection test failed.")
         raise

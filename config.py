@@ -2,28 +2,42 @@
 import os
 from dotenv import load_dotenv
 
-# Load environment variables from .env
+# ==========================================
+# LOAD ENVIRONMENT VARIABLES
+# ==========================================
+
 load_dotenv()
 
-# Google Gemini configuration
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
-# Neon / PostgreSQL connection URL
-# Neon provides this after running `neon deploy`.
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+# ==========================================
+# GOOGLE GEMINI CONFIGURATION
+# ==========================================
 
-# Local PostgreSQL fallback configuration
-DB_CONFIG = {
-    "host": os.getenv("DATABASE_HOST", "localhost"),
-    "port": int(os.getenv("DATABASE_PORT", "5432")),
-    "dbname": os.getenv("DATABASE_NAME", "beacon_support"),
-    "user": os.getenv("DATABASE_USER", "beacon_admin"),
-    "password": os.getenv("DATABASE_PASSWORD", ""),
-    "connect_timeout": 10,
-}
+GEMINI_API_KEY = os.getenv(
+    "GEMINI_API_KEY", ""
+).strip()
 
-# Application settings
-MAX_QUERY_CHARS = 4000
-HISTORY_TURNS = 10
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.5-flash-lite"
+).strip()
+
+
+# ==========================================
+# NEON POSTGRESQL CONFIGURATION
+# ==========================================
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", ""
+).strip()
+
 DATABASE_TIMEOUT = 10
+
+
+# ==========================================
+# APPLICATION SETTINGS
+# ==========================================
+
+MAX_QUERY_CHARS = 4000
+
+HISTORY_TURNS = 10
