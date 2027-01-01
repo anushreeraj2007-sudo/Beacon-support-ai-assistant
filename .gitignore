@@ -46,3 +46,6 @@ dist/
 # Node dependencies, if present
 node_modules/
 .neon
+
+.vercel
+.env*
