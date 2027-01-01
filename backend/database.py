@@ -1,9 +1,14 @@
 
-import psycopg
-from psycopg.rows import dict_row
+import logging
 from datetime import datetime, timezone
 
+import psycopg
+from psycopg.rows import dict_row
+
 import config
+
+
+logger = logging.getLogger(__name__)
 
 
 # ==========================================
@@ -40,11 +45,27 @@ ON interactions(session_id, id);
 def get_connection():
     """
     Establish a PostgreSQL database connection.
+
+    Production:
+        Uses DATABASE_URL for Neon PostgreSQL.
+
+    Local development:
+        Uses the individual DB_CONFIG settings.
     """
+
+    database_url = getattr(config, "DATABASE_URL", "")
+
+    if database_url:
+
+        return psycopg.connect(
+            database_url,
+            row_factory=dict_row,
+            connect_timeout=10,
+        )
 
     return psycopg.connect(
         **config.DB_CONFIG,
-        row_factory=dict_row
+        row_factory=dict_row,
     )
 
 
@@ -78,33 +99,37 @@ def _run(sql, params=()):
 
 def init_db():
     """
-    Create the required PostgreSQL tables
-    and indexes if they do not already exist.
+    Create required PostgreSQL tables and indexes.
+
+    Safe to call repeatedly.
+    """
+
+    with get_connection() as db:
+
+        with db.cursor() as cursor:
+            cursor.execute(SCHEMA)
+
+    logger.info("PostgreSQL database initialized successfully.")
+
+
+# ==========================================
+# DATABASE HEALTH CHECK
+# ==========================================
+
+def health_check():
+    """
+    Verify that PostgreSQL is reachable.
     """
 
     with get_connection() as db:
 
         with db.cursor() as cursor:
 
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS interactions (
-                    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                    request_id VARCHAR(255) NOT NULL UNIQUE,
-                    session_id VARCHAR(255) NOT NULL,
-                    customer_query TEXT NOT NULL,
-                    ai_response TEXT NOT NULL,
-                    timestamp TIMESTAMPTZ NOT NULL,
-                    input_type VARCHAR(10) NOT NULL
-                        CHECK (input_type IN ('Text', 'Voice'))
-                );
-            """)
+            cursor.execute("SELECT 1 AS status")
 
-            cursor.execute("""
-                CREATE INDEX IF NOT EXISTS idx_session
-                ON interactions(session_id, id);
-            """)
+            result = cursor.fetchone()
 
-    print("PostgreSQL database initialized successfully.")
+            return result["status"] == 1
 
 
 # ==========================================
@@ -254,6 +279,11 @@ if __name__ == "__main__":
 
         print("Connecting to PostgreSQL...")
 
+        if not health_check():
+            raise RuntimeError("Database health check failed.")
+
+        print("Database connection successful!")
+
         init_db()
 
         print("\nRetrieving recent interactions:")
@@ -263,7 +293,7 @@ if __name__ == "__main__":
 
         print("\nPostgreSQL connection test successful!")
 
-    except Exception as error:
+    except Exception:
 
-        print("\nDatabase error:", error)
+        logger.exception("Database connection test failed.")
         raise
