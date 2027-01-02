@@ -1,9 +1,18 @@
-```javascript
+
 /* ==========================================
    BEACON SUPPORT
    Smart Chat + ZYNOVA Interaction
    DIAGONAL MAGIC SHINE + MESSAGE ANIMATIONS
-   ZYNOVA 6.1 🦇💜
+   ZYNOVA 6.3 🦇💜
+
+   FIXES:
+   - Text messages work even if voice.js fails.
+   - Safe voice-function checks.
+   - Improved API error handling.
+   - Better network and timeout handling.
+   - Preserves Zynova animations and reactions.
+   - Preserves retry behaviour.
+   - Prevents duplicate form submissions.
    ========================================== */
 
 const $ = id => document.getElementById(id);
@@ -11,6 +20,7 @@ const $ = id => document.getElementById(id);
 const chat = $("chat");
 const input = $("input");
 const welcome = $("welcome");
+const form = $("form");
 
 const newId = () =>
     Date.now().toString(36) +
@@ -22,6 +32,39 @@ let inputType = "Text";
 let retry = null;
 
 let backgroundTimer = null;
+
+
+// -----------------------------------------
+// SAFE VOICE FUNCTION
+// -----------------------------------------
+
+function voiceCall(method, ...args) {
+
+    try {
+
+        const voice = window.Voice;
+
+        if (
+            voice &&
+            typeof voice[method] === "function"
+        ) {
+
+            return voice[method](...args);
+
+        }
+
+    } catch (error) {
+
+        console.warn(
+            "Beacon voice feature error:",
+            error
+        );
+
+    }
+
+    return null;
+
+}
 
 
 // -----------------------------------------
@@ -38,8 +81,6 @@ function backgroundReact(type) {
         "send-shine",
         "reply-shine"
     );
-
-    // Restart the animation.
 
     void document.querySelector(".app")?.offsetWidth;
 
@@ -100,9 +141,15 @@ document.addEventListener("zynova:reply", () => {
 // NOTIFICATIONS
 // -----------------------------------------
 
-const notice = text => {
+const notice = message => {
 
-    $("notice").textContent = text;
+    const element = $("notice");
+
+    if (element) {
+
+        element.textContent = message;
+
+    }
 
 };
 
@@ -118,7 +165,9 @@ function setButtonLabel(button, label) {
     const span = button.querySelector("span");
 
     if (span) {
+
         span.textContent = label;
+
     }
 
 }
@@ -147,8 +196,16 @@ function replayAnimation(element, className) {
 
 function add(role, text, time, label, extraClass = "") {
 
-    if (welcome.parentNode) {
+    if (!chat) {
+
+        throw new Error("Chat container was not found.");
+
+    }
+
+    if (welcome?.parentNode) {
+
         welcome.remove();
+
     }
 
     const item = document.createElement("div");
@@ -156,7 +213,9 @@ function add(role, text, time, label, extraClass = "") {
     item.className = "msg " + role;
 
     if (extraClass) {
+
         item.classList.add(extraClass);
+
     }
 
     const bubble = document.createElement("div");
@@ -207,7 +266,8 @@ function add(role, text, time, label, extraClass = "") {
 
         play.onclick = () => {
 
-            Voice.toggleSpeech(
+            voiceCall(
+                "toggleSpeech",
                 text,
                 play,
                 notice
@@ -240,6 +300,63 @@ function add(role, text, time, label, extraClass = "") {
 
 
 // -----------------------------------------
+// API ERROR MESSAGE
+// -----------------------------------------
+
+async function getApiError(response) {
+
+    let data = {};
+
+    try {
+
+        data = await response.json();
+
+    } catch {
+
+        try {
+
+            const text = await response.text();
+
+            if (text) {
+
+                data.error = text.slice(0, 300);
+
+            }
+
+        } catch {
+
+            // Response body unavailable.
+
+        }
+
+    }
+
+    if (!response.ok) {
+
+        return (
+            data.error ||
+            data.detail ||
+            `Server error (${response.status}).`
+        );
+
+    }
+
+    if (!data.reply) {
+
+        return (
+            data.error ||
+            data.detail ||
+            "The server did not return an AI response."
+        );
+
+    }
+
+    return null;
+
+}
+
+
+// -----------------------------------------
 // SEND MESSAGE TO AI
 // -----------------------------------------
 
@@ -247,19 +364,39 @@ async function send(event) {
 
     event?.preventDefault();
 
-    const message = input.value.trim();
-
     if (busy) return;
 
-    if (!message) {
+    if (!input) {
 
-        return notice("Please enter a message.");
+        notice("Message input was not found.");
+
+        return;
 
     }
 
-    Voice.abort();
+    const message = input.value.trim();
 
-    Voice.stopSpeaking();
+    if (!message) {
+
+        notice("Please enter a message.");
+
+        return;
+
+    }
+
+
+    // -------------------------------------
+    // SAFE VOICE CLEANUP
+    // -------------------------------------
+
+    voiceCall("abort");
+
+    voiceCall("stopSpeaking");
+
+
+    // -------------------------------------
+    // PREPARE REQUEST
+    // -------------------------------------
 
     busy = true;
 
@@ -267,13 +404,21 @@ async function send(event) {
 
     const micButton = $("mic");
 
-    sendButton.disabled = true;
+    if (sendButton) {
 
-    micButton.disabled = true;
+        sendButton.disabled = true;
 
-    sendButton.classList.add("sending");
+        sendButton.classList.add("sending");
 
-    $("form").classList.add("request-active");
+    }
+
+    if (micButton) {
+
+        micButton.disabled = true;
+
+    }
+
+    form?.classList.add("request-active");
 
     notice("");
 
@@ -292,92 +437,143 @@ async function send(event) {
     // USER MESSAGE
     // -------------------------------------
 
-    const mine = add(
-        "user",
-        message,
-        Date.now(),
-        kind === "Voice" ? "voice" : ""
-    );
+    let mine = null;
 
-
-    // -------------------------------------
-    // SEND BUTTON MAGIC ANIMATION
-    // -------------------------------------
-
-    replayAnimation(
-        sendButton,
-        "send-magic"
-    );
-
-
-    // -------------------------------------
-    // ZYNOVA SEND ANIMATION + SHINE
-    // -------------------------------------
-
-    zynovaReact("zynova:chat-sent", {
-        message,
-        inputType: kind
-    });
-
-
-    // -------------------------------------
-    // AI TYPING INDICATOR
-    // -------------------------------------
-
-    const typing = add(
-        "bot",
-        "Thinking…",
-        Date.now(),
-        "typing"
-    );
-
-    typing.classList.add("typing");
-
-    input.value = "";
-
-    input.classList.remove("input-typing");
-
-
-    // -------------------------------------
-    // API REQUEST
-    // -------------------------------------
+    let typing = null;
 
     try {
 
-        const res = await fetch("/api/chat", {
+        mine = add(
+            "user",
+            message,
+            Date.now(),
+            kind === "Voice" ? "voice" : ""
+        );
 
-            method: "POST",
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+        // ---------------------------------
+        // SEND BUTTON MAGIC ANIMATION
+        // ---------------------------------
 
-            body: JSON.stringify({
+        replayAnimation(
+            sendButton,
+            "send-magic"
+        );
 
-                message,
-                session_id: current,
-                request_id: requestId,
-                input_type: kind
 
-            }),
+        // ---------------------------------
+        // ZYNOVA SEND ANIMATION + SHINE
+        // ---------------------------------
 
-            signal: AbortSignal.timeout(70000)
+        zynovaReact("zynova:chat-sent", {
+
+            message,
+            inputType: kind
 
         });
 
 
+        // ---------------------------------
+        // AI TYPING INDICATOR
+        // ---------------------------------
+
+        typing = add(
+            "bot",
+            "Thinking…",
+            Date.now(),
+            "typing"
+        );
+
+        typing.classList.add("typing");
+
+        input.value = "";
+
+        input.classList.remove("input-typing");
+
+
+        // ---------------------------------
+        // API REQUEST
+        // ---------------------------------
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => {
+
+            controller.abort();
+
+        }, 70000);
+
+
+        let res;
+
+        try {
+
+            res = await fetch("/api/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    message,
+
+                    session_id: current,
+
+                    request_id: requestId,
+
+                    input_type: kind
+
+                }),
+
+                signal: controller.signal
+
+            });
+
+        } finally {
+
+            clearTimeout(timeout);
+
+        }
+
+
+        // ---------------------------------
+        // READ SERVER RESPONSE
+        // ---------------------------------
+
         const data = await res.json().catch(() => ({}));
 
-
-        if (!res.ok || !data.reply) {
+        if (!res.ok) {
 
             throw new Error(
+
                 data.error ||
-                "The server returned an error."
+                data.detail ||
+                `Server error (${res.status}).`
+
             );
 
         }
 
+        if (!data.reply) {
+
+            throw new Error(
+
+                data.error ||
+                data.detail ||
+                "The server returned an empty AI response."
+
+            );
+
+        }
+
+
+        // ---------------------------------
+        // CHECK CURRENT SESSION
+        // ---------------------------------
 
         if (current !== session) return;
 
@@ -386,7 +582,7 @@ async function send(event) {
         // AI RESPONSE
         // ---------------------------------
 
-        const response = add(
+        add(
             "bot",
             data.reply,
             data.timestamp || Date.now(),
@@ -397,12 +593,12 @@ async function send(event) {
 
         // ---------------------------------
         // ZYNOVA REACTS TO AI RESPONSE
-        // Diagonal shine starts here.
         // ---------------------------------
 
         zynovaReact("zynova:reply", {
 
             message: data.reply,
+
             userMessage: message
 
         });
@@ -421,7 +617,15 @@ async function send(event) {
         }
 
 
-        $("status").textContent = "AI assistant online";
+        // ---------------------------------
+        // SUCCESS
+        // ---------------------------------
+
+        if ($("status")) {
+
+            $("status").textContent = "AI assistant online";
+
+        }
 
         retry = null;
 
@@ -432,45 +636,96 @@ async function send(event) {
 
         if (current !== session) return;
 
-        mine.remove();
+
+        // ---------------------------------
+        // REMOVE FAILED USER MESSAGE
+        // ---------------------------------
+
+        mine?.remove();
 
         input.value = message;
 
         retry = {
+
             id: requestId,
+
             message,
+
             kind
+
         };
 
-        $("status").textContent = "Last request failed";
 
-        notice(
+        // ---------------------------------
+        // ERROR STATUS
+        // ---------------------------------
 
-            err instanceof TypeError ||
-            err.name === "TimeoutError"
+        if ($("status")) {
 
-                ? "Could not reach the server. Check your connection and press Send again."
+            $("status").textContent = "Last request failed";
 
-                : err.message
+        }
 
+        console.error(
+            "Beacon chat request failed:",
+            err
         );
+
+
+        // ---------------------------------
+        // USER-FRIENDLY ERROR
+        // ---------------------------------
+
+        if (
+            err.name === "AbortError" ||
+            err.name === "TimeoutError"
+        ) {
+
+            notice(
+                "The request timed out. Check your connection and try again."
+            );
+
+        } else if (
+            err instanceof TypeError
+        ) {
+
+            notice(
+                "Could not reach the server. Check your deployment and connection."
+            );
+
+        } else {
+
+            notice(
+                err.message ||
+                "Something went wrong. Please try again."
+            );
+
+        }
 
 
     } finally {
 
-        typing.remove();
+        typing?.remove();
 
         if (current === session) {
 
             busy = false;
 
-            sendButton.disabled = false;
+            if (sendButton) {
 
-            micButton.disabled = false;
+                sendButton.disabled = false;
 
-            sendButton.classList.remove("sending");
+                sendButton.classList.remove("sending");
 
-            $("form").classList.remove("request-active");
+            }
+
+            if (micButton) {
+
+                micButton.disabled = false;
+
+            }
+
+            form?.classList.remove("request-active");
 
             input.focus();
 
@@ -485,234 +740,298 @@ async function send(event) {
 // FORM EVENTS
 // -----------------------------------------
 
-$("form").onsubmit = send;
+if (form) {
 
+    form.addEventListener("submit", send);
 
-input.onkeydown = event => {
-
-    if (
-        event.key === "Enter" &&
-        !event.shiftKey &&
-        !event.isComposing
-    ) {
-
-        send(event);
-
-    }
-
-};
+}
 
 
 // -----------------------------------------
-// INPUT ANIMATION
+// INPUT EVENTS
 // -----------------------------------------
 
-input.oninput = () => {
+if (input) {
 
-    if (!input.value) {
+    input.addEventListener("keydown", event => {
 
-        inputType = "Text";
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.isComposing
+        ) {
 
-        input.classList.remove("input-typing");
+            event.preventDefault();
 
-        return;
+            send();
 
-    }
+        }
 
-    replayAnimation(input, "input-typing");
+    });
 
 
-    if (inputType !== "Voice") {
+    // -------------------------------------
+    // INPUT ANIMATION
+    // -------------------------------------
 
-        inputType = "Text";
+    input.addEventListener("input", () => {
 
-    }
+        if (!input.value) {
 
-};
+            inputType = "Text";
+
+            input.classList.remove("input-typing");
+
+            return;
+
+        }
+
+        replayAnimation(
+            input,
+            "input-typing"
+        );
+
+        if (inputType !== "Voice") {
+
+            inputType = "Text";
+
+        }
+
+    });
+
+}
 
 
 // -----------------------------------------
 // MICROPHONE BUTTON
 // -----------------------------------------
 
-$("mic").onclick = () => {
+if ($("mic")) {
 
-    Voice.stopSpeaking();
+    $("mic").onclick = () => {
 
-    notice("");
+        voiceCall("stopSpeaking");
 
-    Voice.listen({
+        notice("");
 
-        onText: text => {
+        const voice = window.Voice;
 
-            input.value = text.slice(0, 4000);
+        if (
+            !voice ||
+            typeof voice.listen !== "function"
+        ) {
 
-            inputType = "Voice";
-
-            replayAnimation(
-                input,
-                "input-typing"
+            notice(
+                "Voice input is unavailable. You can still type your message."
             );
 
-        },
-
-        onError: error => {
-
-            notice(error);
-
-        },
-
-        onState: listening => {
-
-            const mic = $("mic");
-
-            setButtonLabel(
-                mic,
-                listening ? "Stop" : "Speak"
-            );
-
-            mic.setAttribute(
-                "aria-pressed",
-                String(listening)
-            );
-
-            mic.setAttribute(
-                "aria-label",
-                listening
-                    ? "Stop voice input"
-                    : "Start voice input"
-            );
-
-            mic.classList.toggle(
-                "listening",
-                listening
-            );
-
-            $("status").textContent = listening
-                ? "Listening…"
-                : "AI assistant ready";
+            return;
 
         }
 
-    });
+        voiceCall("listen", {
 
-};
+            onText: text => {
+
+                input.value = text.slice(0, 4000);
+
+                inputType = "Voice";
+
+                replayAnimation(
+                    input,
+                    "input-typing"
+                );
+
+            },
+
+            onError: error => {
+
+                notice(error);
+
+            },
+
+            onState: listening => {
+
+                const mic = $("mic");
+
+                setButtonLabel(
+                    mic,
+                    listening ? "Stop" : "Speak"
+                );
+
+                mic.setAttribute(
+                    "aria-pressed",
+                    String(listening)
+                );
+
+                mic.setAttribute(
+                    "aria-label",
+                    listening
+                        ? "Stop voice input"
+                        : "Start voice input"
+                );
+
+                mic.classList.toggle(
+                    "listening",
+                    listening
+                );
+
+                if ($("status")) {
+
+                    $("status").textContent = listening
+                        ? "Listening…"
+                        : "AI assistant ready";
+
+                }
+
+            }
+
+        });
+
+    };
+
+}
 
 
 // -----------------------------------------
 // CLEAR CHAT
 // -----------------------------------------
 
-$("clear").onclick = () => {
+if ($("clear")) {
 
-    session = newId();
+    $("clear").onclick = () => {
 
-    busy = false;
+        session = newId();
 
-    retry = null;
+        busy = false;
 
-    inputType = "Text";
+        retry = null;
 
-    Voice.abort();
+        inputType = "Text";
 
-    Voice.stopSpeaking();
+        voiceCall("abort");
 
-    input.value = "";
+        voiceCall("stopSpeaking");
 
-    input.classList.remove("input-typing");
+        input.value = "";
 
-    notice("");
+        input.classList.remove("input-typing");
 
-
-    // -------------------------------------
-    // REMOVE ACTIVE SHINE EFFECT
-    // -------------------------------------
-
-    clearTimeout(backgroundTimer);
-
-    document.body.classList.remove(
-        "send-shine",
-        "reply-shine",
-        "send-glow",
-        "reply-glow"
-    );
+        notice("");
 
 
-    // -------------------------------------
-    // RESTORE WELCOME SCREEN
-    // -------------------------------------
+        // ---------------------------------
+        // REMOVE ACTIVE SHINE EFFECT
+        // ---------------------------------
 
-    chat.replaceChildren(welcome);
+        clearTimeout(backgroundTimer);
 
-
-    // -------------------------------------
-    // RESTORE BUTTON STATES
-    // -------------------------------------
-
-    $("send").disabled = false;
-
-    $("mic").disabled = false;
-
-    $("send").classList.remove(
-        "sending",
-        "send-magic"
-    );
-
-    $("mic").classList.remove("listening");
-
-    $("form").classList.remove("request-active");
+        document.body.classList.remove(
+            "send-shine",
+            "reply-shine",
+            "send-glow",
+            "reply-glow"
+        );
 
 
-    // -------------------------------------
-    // RESTORE MICROPHONE LABEL
-    // -------------------------------------
+        // ---------------------------------
+        // RESTORE WELCOME SCREEN
+        // ---------------------------------
 
-    setButtonLabel(
-        $("mic"),
-        "Speak"
-    );
+        chat.replaceChildren();
 
-    $("mic").setAttribute(
-        "aria-pressed",
-        "false"
-    );
+        if (welcome) {
 
-    $("mic").setAttribute(
-        "aria-label",
-        "Start voice input"
-    );
+            chat.append(welcome);
+
+        }
 
 
-    // -------------------------------------
-    // RESTORE STATUS
-    // -------------------------------------
+        // ---------------------------------
+        // RESTORE BUTTON STATES
+        // ---------------------------------
 
-    $("status").textContent = "AI assistant ready";
+        $("send").disabled = false;
+
+        $("mic").disabled = false;
+
+        $("send").classList.remove(
+            "sending",
+            "send-magic"
+        );
+
+        $("mic").classList.remove("listening");
+
+        form.classList.remove("request-active");
 
 
-    // -------------------------------------
-    // WAKE ZYNOVA
-    // -------------------------------------
+        // ---------------------------------
+        // RESTORE MICROPHONE LABEL
+        // ---------------------------------
 
-    if (
-        window.Zynova &&
-        typeof window.Zynova.wake === "function"
-    ) {
+        setButtonLabel(
+            $("mic"),
+            "Speak"
+        );
 
-        window.Zynova.wake();
+        $("mic").setAttribute(
+            "aria-pressed",
+            "false"
+        );
 
-    }
+        $("mic").setAttribute(
+            "aria-label",
+            "Start voice input"
+        );
 
-};
+
+        // ---------------------------------
+        // RESTORE STATUS
+        // ---------------------------------
+
+        $("status").textContent = "AI assistant ready";
+
+
+        // ---------------------------------
+        // WAKE ZYNOVA
+        // ---------------------------------
+
+        if (
+            window.Zynova &&
+            typeof window.Zynova.wake === "function"
+        ) {
+
+            window.Zynova.wake();
+
+        }
+
+    };
+
+}
 
 
 // -----------------------------------------
 // INITIALIZATION
 // -----------------------------------------
 
-document.addEventListener("DOMContentLoaded", () => {
+if (document.readyState === "loading") {
 
-    $("status").textContent = "AI assistant ready";
+    document.addEventListener("DOMContentLoaded", () => {
 
-});
-```
+        if ($("status")) {
+
+            $("status").textContent = "AI assistant ready";
+
+        }
+
+    });
+
+} else {
+
+    if ($("status")) {
+
+        $("status").textContent = "AI assistant ready";
+
+    }
+
+}
