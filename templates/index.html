@@ -1,4 +1,3 @@
-```html
 <!doctype html>
 <html lang="en">
 
@@ -16,7 +15,6 @@
 
     <style>
         /* BUTTON ICONS */
-
         .button-icon {
             width: 19px;
             height: 19px;
@@ -60,513 +58,7 @@
             }
         }
 
-        /* ZYNOVA - FIXED TO VIEWPORT */
-
-        #zynova.zynova {
-            position: fixed !important;
-            right: 14px !important;
-            bottom: 12px !important;
-            left: auto !important;
-            top: auto !important;
-            width: 76px;
-            height: 80px;
-            z-index: 99999 !important;
-            pointer-events: auto;
-            filter:
-                drop-shadow(0 3px 5px rgba(0,0,0,.4))
-                drop-shadow(0 0 10px rgba(151,103,255,.25));
-        }
-
-        #zynova-character {
-            overflow: visible;
-        }
-
-        #zynova-character * {
-            vector-effect: non-scaling-stroke;
-        }
-
-        .zynova-decoration {
-            pointer-events: none;
-        }
-
-        .zynova-eye-glint {
-            fill: #fff;
-            pointer-events: none;
-        }
-
-        .zynova-claw {
-            fill: #d2bfdc;
-            stroke: #30243e;
-            stroke-width: 1;
-            stroke-linejoin: round;
-        }
-
-        .zynova-wing-detail {
-            fill: none;
-            stroke: #b69bd8;
-            stroke-width: 1.2;
-            stroke-linecap: round;
-            opacity: .78;
-        }
-
-        .zynova-fur-detail {
-            fill: none;
-            stroke: #a18eaf;
-            stroke-width: .9;
-            stroke-linecap: round;
-            opacity: .5;
-        }
-
-        /* BODY */
-
-        .zynova-body {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: batBreathing 3.2s ease-in-out infinite;
-        }
-
-        @keyframes batBreathing {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.025, 1.035); }
-        }
-
-        /* HEAD */
-
-        .zynova-head {
-            transform-box: fill-box;
-            transform-origin: center bottom;
-            animation: batHeadIdle 5s ease-in-out infinite;
-        }
-
-        @keyframes batHeadIdle {
-            0%, 100% { transform: rotate(0); }
-            35% { transform: rotate(-1.5deg) translateY(-1px); }
-            70% { transform: rotate(1.5deg); }
-        }
-
-        /* EYES */
-
-        .zynova-eye-motion {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: zynovaEyeFlow 4s ease-in-out infinite;
-            will-change: transform;
-        }
-
-        @keyframes zynovaEyeFlow {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            20% { transform: translateY(-1.5px) rotate(-2deg); }
-            40% { transform: translateY(-.5px) rotate(-1deg); }
-            60% { transform: translateY(1.5px) rotate(2deg); }
-            80% { transform: translateY(.5px) rotate(1deg); }
-        }
-
-        .zynova-eyes {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: batBlink 6s infinite;
-        }
-
-        @keyframes batBlink {
-            0%, 42%, 46%, 100% { transform: scaleY(1); }
-            44% { transform: scaleY(.08); }
-        }
-
-        .zynova-pupils {
-            transform-box: fill-box;
-            transform-origin: center;
-            transform: translate(
-                var(--eye-x, 0px),
-                var(--eye-y, 0px)
-            );
-            transition: transform .15s ease;
-        }
-
-        .zynova-eye-details {
-            display: none !important;
-        }
-
-        /* WINGS */
-
-        .zynova-wing {
-            transform-box: view-box;
-            filter: drop-shadow(0 3px 4px rgba(0,0,0,.4));
-            will-change: transform;
-        }
-
-        .left-wing {
-            transform-origin: 111px 108px;
-        }
-
-        .right-wing {
-            transform-origin: 129px 108px;
-        }
-
-        #zynova:not(.dragon-roll) .left-wing {
-            animation: foldedLeftWing 3.8s ease-in-out infinite;
-        }
-
-        #zynova:not(.dragon-roll) .right-wing {
-            animation: foldedRightWing 3.8s ease-in-out infinite;
-        }
-
-        @keyframes foldedLeftWing {
-            0%, 100% { transform: rotate(7deg) scaleX(.58); }
-            50% { transform: rotate(10deg) scaleX(.54); }
-        }
-
-        @keyframes foldedRightWing {
-            0%, 100% { transform: rotate(-7deg) scaleX(.58); }
-            50% { transform: rotate(-10deg) scaleX(.54); }
-        }
-
-        /* DOUBLE TAP */
-
-        #zynova.dragon-roll {
-            z-index: 100000 !important;
-            animation: batTapBounce 1.35s ease-in-out both !important;
-        }
-
-        #zynova.dragon-roll .zynova-character {
-            animation: none !important;
-        }
-
-        #zynova.dragon-roll .left-wing {
-            animation: batLeftDoubleFlap 1.35s ease-in-out both !important;
-        }
-
-        #zynova.dragon-roll .right-wing {
-            animation: batRightDoubleFlap 1.35s ease-in-out both !important;
-        }
-
-        @keyframes batTapBounce {
-            0%, 100% { transform: translateY(0) scale(1); }
-            10% { transform: translateY(-8px) scale(1.05); }
-            30% { transform: translateY(-15px) scale(1.09); }
-            48% { transform: translateY(-4px) scale(1.02); }
-            68% { transform: translateY(-13px) scale(1.08); }
-            85% { transform: translateY(-3px) scale(1.02); }
-        }
-
-        @keyframes batLeftDoubleFlap {
-            0% { transform: rotate(7deg) scaleX(.58); }
-            12% { transform: rotate(-24deg) scaleX(1.85); }
-            25% { transform: rotate(9deg) scaleX(.75); }
-            40% { transform: rotate(-29deg) scaleX(2.05); }
-            54% { transform: rotate(10deg) scaleX(.72); }
-            70% { transform: rotate(-17deg) scaleX(1.95); }
-            86% { transform: rotate(5deg) scaleX(.65); }
-            100% { transform: rotate(7deg) scaleX(.58); }
-        }
-
-        @keyframes batRightDoubleFlap {
-            0% { transform: rotate(-7deg) scaleX(.58); }
-            12% { transform: rotate(24deg) scaleX(1.85); }
-            25% { transform: rotate(-9deg) scaleX(.75); }
-            40% { transform: rotate(29deg) scaleX(2.05); }
-            54% { transform: rotate(-10deg) scaleX(.72); }
-            70% { transform: rotate(17deg) scaleX(1.95); }
-            86% { transform: rotate(-5deg) scaleX(.65); }
-            100% { transform: rotate(-7deg) scaleX(.58); }
-        }
-
-        /* EXCITED WINGS */
-
-        #zynova.excited:not(.dragon-roll) .left-wing {
-            animation: excitedLeftBatWings .5s ease-in-out infinite alternate;
-        }
-
-        #zynova.excited:not(.dragon-roll) .right-wing {
-            animation: excitedRightBatWings .5s ease-in-out infinite alternate;
-        }
-
-        @keyframes excitedLeftBatWings {
-            from { transform: rotate(-10deg) scaleX(.65); }
-            to { transform: rotate(-25deg) scaleX(1.15); }
-        }
-
-        @keyframes excitedRightBatWings {
-            from { transform: rotate(10deg) scaleX(.65); }
-            to { transform: rotate(25deg) scaleX(1.15); }
-        }
-
-        /* MESSAGE SENT - ZYNOVA REACTION */
-
-        #zynova.send-react:not(.dragon-roll):not(.excited) .left-wing {
-            animation: zynovaSendLeft .32s ease-in-out 2 !important;
-        }
-
-        #zynova.send-react:not(.dragon-roll):not(.excited) .right-wing {
-            animation: zynovaSendRight .32s ease-in-out 2 !important;
-        }
-
-        @keyframes zynovaSendLeft {
-            0%, 100% { transform: rotate(7deg) scaleX(.58); }
-            25% { transform: rotate(-5deg) scaleX(.68); }
-            50% { transform: rotate(-13deg) scaleX(.82); }
-            75% { transform: rotate(-5deg) scaleX(.68); }
-        }
-
-        @keyframes zynovaSendRight {
-            0%, 100% { transform: rotate(-7deg) scaleX(.58); }
-            25% { transform: rotate(5deg) scaleX(.68); }
-            50% { transform: rotate(13deg) scaleX(.82); }
-            75% { transform: rotate(5deg) scaleX(.68); }
-        }
-
-        #zynova.send-react::after {
-            content: "✦  ·  ✧  ·  ✦";
-            position: absolute;
-            left: 50%;
-            top: 28%;
-            transform: translate(-50%, 0);
-            color: #d9baff;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            white-space: nowrap;
-            pointer-events: none;
-            z-index: 50;
-            text-shadow:
-                0 0 5px #a855f7,
-                0 0 10px #c084fc,
-                0 0 18px #9333ea;
-            animation: zynovaSendSparkles .65s ease-out forwards;
-        }
-
-        @keyframes zynovaSendSparkles {
-            0% {
-                opacity: 0;
-                transform: translate(-50%, 10px) scale(.5);
-            }
-            25% {
-                opacity: 1;
-                transform: translate(-50%, 0) scale(1);
-            }
-            60% {
-                opacity: 1;
-                transform: translate(-50%, -12px) scale(1.15);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -28px) scale(.75);
-            }
-        }
-
-        /* SEND BUTTON */
-
-        #send.send-magic {
-            animation: zynovaSendButton .65s ease-in-out;
-        }
-
-        @keyframes zynovaSendButton {
-            0%, 100% { transform: translateY(0) scale(1); }
-            30% { transform: translateY(-3px) scale(1.06); }
-            55% { transform: translateY(1px) scale(.97); }
-            75% { transform: translateY(-2px) scale(1.03); }
-        }
-
-        /* MESSAGE ENTRANCE EFFECTS */
-
-        #chat .msg.user {
-            animation: userMessageEnter .45s cubic-bezier(.2,.8,.2,1) both;
-            transform-origin: right center;
-        }
-
-        #chat .msg.bot {
-            animation: botMessageEnter .5s cubic-bezier(.2,.8,.2,1) both;
-            transform-origin: left center;
-        }
-
-        #chat .msg.user .bubble {
-            animation: userTextGlow .65s ease-out both;
-        }
-
-        #chat .msg.bot .bubble {
-            animation: botTextGlow .75s ease-out both;
-        }
-
-        @keyframes userMessageEnter {
-            from {
-                opacity: 0;
-                transform: translateX(28px) translateY(5px);
-                filter: blur(3px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0) translateY(0);
-                filter: blur(0);
-            }
-        }
-
-        @keyframes botMessageEnter {
-            from {
-                opacity: 0;
-                transform: translateX(-25px) translateY(6px);
-                filter: blur(3px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0) translateY(0);
-                filter: blur(0);
-            }
-        }
-
-        @keyframes userTextGlow {
-            0% {
-                text-shadow: 0 0 12px rgba(45,212,191,.65);
-            }
-            100% {
-                text-shadow: none;
-            }
-        }
-
-        @keyframes botTextGlow {
-            0% {
-                text-shadow:
-                    0 0 12px rgba(167,139,250,.7),
-                    0 0 22px rgba(139,92,246,.35);
-            }
-            100% {
-                text-shadow: 0 0 2px rgba(167,139,250,.12);
-            }
-        }
-
-        /* CHEST CRYSTAL */
-
-        .zynova-gem {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: batGemGlow 2.5s ease-in-out infinite;
-            filter: drop-shadow(0 0 7px #a78bfa);
-        }
-
-        @keyframes batGemGlow {
-            0%, 100% { opacity: .8; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.12); }
-        }
-
-        .zynova-sparkles {
-            animation: batSparkle 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes batSparkle {
-            from { opacity: .3; }
-            to { opacity: .95; }
-        }
-
-        /* REACTIONS */
-
-        #zynova.curious .zynova-head {
-            animation: batCurious .7s ease-in-out;
-        }
-
-        @keyframes batCurious {
-            0%, 100% { transform: rotate(0); }
-            35% { transform: rotate(8deg) translateY(-1px); }
-            65% { transform: rotate(-3deg); }
-        }
-
-        #zynova.very-curious .zynova-head {
-            animation: batVeryCurious .9s ease-in-out infinite alternate;
-        }
-
-        @keyframes batVeryCurious {
-            from { transform: rotate(-2deg); }
-            to { transform: rotate(3deg) translateY(-1px); }
-        }
-
-        #zynova.touched .zynova-character {
-            animation: batBoop .45s ease-in-out;
-        }
-
-        @keyframes batBoop {
-            0%, 100% { transform: scale(1); }
-            30% { transform: scale(.94) rotate(2deg); }
-            60% { transform: scale(1.06) rotate(-2deg); }
-        }
-
-        #zynova.held .zynova-character {
-            animation: batCuddle .8s ease-in-out infinite alternate;
-        }
-
-        @keyframes batCuddle {
-            from { transform: scale(1) rotate(-1deg); }
-            to { transform: scale(1.035) rotate(1deg); }
-        }
-
-        #zynova.idle-wiggle .zynova-character {
-            animation: batWiggle .7s ease-in-out;
-        }
-
-        @keyframes batWiggle {
-            0%, 100% { transform: rotate(0); }
-            25% { transform: rotate(-4deg); }
-            75% { transform: rotate(4deg); }
-        }
-
-        #zynova.idle-happy .zynova-character {
-            animation: batHappy .8s ease-in-out;
-        }
-
-        @keyframes batHappy {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-4px) scale(1.04); }
-        }
-
-        #zynova.very-curious .zynova-character {
-            filter: drop-shadow(0 0 8px rgba(167,139,250,.5));
-        }
-
-        /* AURA */
-
-        .zynova-aura {
-            background: radial-gradient(
-                circle,
-                rgba(126,81,190,.28),
-                rgba(49,35,79,.1) 55%,
-                transparent 75%
-            );
-        }
-
-        /* SPEECH BUBBLE */
-
-        .zynova-giggle {
-            position: absolute;
-            right: 65px;
-            top: 0;
-            width: max-content;
-            max-width: 145px;
-            padding: 7px 10px;
-            color: #f0e8ff;
-            background: linear-gradient(135deg,#242046,#19334a);
-            border: 1px solid rgba(181,151,255,.5);
-            border-radius: 10px;
-            font-size: 10px;
-            font-weight: 700;
-            box-shadow:
-                0 5px 18px rgba(0,0,0,.25),
-                0 0 12px rgba(167,139,250,.2);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(4px) scale(.9);
-            transition: .25s ease;
-            z-index: 40;
-        }
-
-        .zynova-giggle.show {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        #zynova:focus-visible {
-            outline: 2px solid #a78bfa;
-            outline-offset: 4px;
-            border-radius: 12px;
-        }
-
-        /* CURSOR CANVAS */
-
+        /* Cursor effects stay independent of the chat scroll area. */
         .cursor-particle-canvas {
             position: fixed !important;
             inset: 0 !important;
@@ -574,46 +66,6 @@
             height: 100vh !important;
             z-index: 9998 !important;
             pointer-events: none !important;
-        }
-
-        .zynova-aura,
-        .zynova-decoration,
-        .zynova-giggle {
-            pointer-events: none;
-        }
-
-        /* RESPONSIVE ZYNOVA */
-
-        @media (max-width: 600px) {
-            #zynova.zynova {
-                right: 10px !important;
-                bottom: 10px !important;
-                width: 72px;
-                height: 76px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            #zynova.zynova {
-                right: 8px !important;
-                bottom: 8px !important;
-                width: 68px;
-                height: 72px;
-            }
-        }
-
-        /* REDUCED MOTION */
-
-        @media (prefers-reduced-motion: reduce) {
-            #zynova *,
-            #zynova,
-            #chat .msg,
-            #chat .msg .bubble,
-            #send {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-            }
         }
     </style>
 </head>
@@ -633,17 +85,425 @@
         <button id="clear" type="button">Clear chat</button>
     </header>
 
-    <section id="chat" role="log" aria-live="polite">
+    <!--
+        CHAT STAGE:
+        This wrapper clips its contents to the chat panel.
+        The message list scrolls inside it, while Zynova is
+        positioned independently over the bottom-right corner.
+    -->
+    <div class="chat-stage">
 
-        <div id="welcome">
-            <h2>How can we help?</h2>
-            <p>
-                Type a question, or press Speak and say it.
-                Conversations are saved for service review.
-            </p>
+        <section id="chat" role="log" aria-live="polite">
+
+            <div id="welcome">
+                <h2>How can we help?</h2>
+                <p>
+                    Type a question, or press Speak and say it.
+                    Conversations are saved for service review.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- ZYNOVA: FIXED INSIDE THE CHAT STAGE, OUTSIDE THE SCROLLING MESSAGES -->
+        <div
+            id="zynova"
+            class="zynova"
+            role="button"
+            tabindex="0"
+            aria-label="Play with Zynova, your little vampire bat"
+            aria-pressed="false"
+        >
+
+            <div class="zynova-aura"></div>
+
+            <svg
+                id="zynova-character"
+                class="zynova-character"
+                viewBox="0 0 240 210"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+            >
+
+                <defs>
+
+                    <radialGradient id="batFur" cx="35%" cy="25%" r="85%">
+                        <stop offset="0%" stop-color="#625a78"/>
+                        <stop offset="40%" stop-color="#302d43"/>
+                        <stop offset="100%" stop-color="#0c101d"/>
+                    </radialGradient>
+
+                    <linearGradient id="batFurLight" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#716581"/>
+                        <stop offset="100%" stop-color="#171724"/>
+                    </linearGradient>
+
+                    <radialGradient id="batFace" cx="35%" cy="25%" r="80%">
+                        <stop offset="0%" stop-color="#82718f"/>
+                        <stop offset="45%" stop-color="#40364e"/>
+                        <stop offset="100%" stop-color="#171725"/>
+                    </radialGradient>
+
+                    <linearGradient id="batWing" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#80618e"/>
+                        <stop offset="35%" stop-color="#493353"/>
+                        <stop offset="75%" stop-color="#211b32"/>
+                        <stop offset="100%" stop-color="#101321"/>
+                    </linearGradient>
+
+                    <linearGradient id="batWingEdge" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#d0b4e9"/>
+                        <stop offset="100%" stop-color="#55416e"/>
+                    </linearGradient>
+
+                    <linearGradient id="batEar" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#a47795"/>
+                        <stop offset="100%" stop-color="#21172b"/>
+                    </linearGradient>
+
+                    <radialGradient id="batCrystal">
+                        <stop offset="0%" stop-color="#fff"/>
+                        <stop offset="35%" stop-color="#e0caff"/>
+                        <stop offset="70%" stop-color="#a477f0"/>
+                        <stop offset="100%" stop-color="#4d318a"/>
+                    </radialGradient>
+
+                    <filter id="batGlow" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="3" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+
+                    <filter id="batShadow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="4"/>
+                    </filter>
+
+                </defs>
+
+                <ellipse cx="120" cy="190" rx="65" ry="7"
+                         fill="#000" opacity=".35" filter="url(#batShadow)"/>
+
+                <!-- BODY -->
+                <g class="zynova-body">
+
+                    <ellipse cx="120" cy="137" rx="34" ry="43"
+                             fill="url(#batFur)"
+                             stroke="#0a0d19" stroke-width="2"/>
+
+                    <path d="M96 112 Q105 100 115 104"
+                          class="zynova-fur-detail"/>
+
+                    <path d="M144 109 Q155 119 153 133"
+                          class="zynova-fur-detail"/>
+
+                    <path d="M96 137 Q92 151 104 166"
+                          class="zynova-fur-detail"/>
+
+                    <path d="M104 124 Q120 115 136 124
+                             Q148 142 135 163
+                             Q120 176 105 163
+                             Q92 143 104 124Z"
+                          fill="#352a43" opacity=".85"/>
+
+                    <path d="M108 128 Q120 122 132 128"
+                          fill="none" stroke="#8b739b"
+                          stroke-width="1" opacity=".45"/>
+
+                </g>
+
+                <!-- LEGS -->
+                <g class="zynova-legs">
+
+                    <g class="zynova-leg front-left-leg">
+
+                        <path d="M101 166 Q96 176 99 184 L110 186 L115 179 L112 164Z"
+                              fill="url(#batFurLight)"
+                              stroke="#111321" stroke-width="1.5"/>
+
+                        <path d="M100 181 Q88 183 89 190 Q99 196 114 190 L115 185Z"
+                              fill="#382a44"
+                              stroke="#171522" stroke-width="1"/>
+
+                        <path class="zynova-claw"
+                              d="M92 190 Q86 193 89 197 Q95 196 98 191Z"/>
+
+                        <path class="zynova-claw"
+                              d="M103 191 Q100 196 105 198 Q110 194 109 191Z"/>
+
+                        <path class="zynova-claw"
+                              d="M112 189 Q112 195 117 195 Q119 191 115 188Z"/>
+
+                    </g>
+
+                    <g class="zynova-leg front-right-leg">
+
+                        <path d="M139 166 Q144 176 141 184 L130 186 L125 179 L128 164Z"
+                              fill="url(#batFurLight)"
+                              stroke="#111321" stroke-width="1.5"/>
+
+                        <path d="M140 181 Q152 183 151 190 Q141 196 126 190 L125 185Z"
+                              fill="#382a44"
+                              stroke="#171522" stroke-width="1"/>
+
+                        <path class="zynova-claw"
+                              d="M148 190 Q154 193 151 197 Q145 196 142 191Z"/>
+
+                        <path class="zynova-claw"
+                              d="M137 191 Q140 196 135 198 Q130 194 131 191Z"/>
+
+                        <path class="zynova-claw"
+                              d="M128 189 Q128 195 123 195 Q121 191 125 188Z"/>
+
+                    </g>
+
+                </g>
+
+                <!-- LEFT WING -->
+                <g class="zynova-wing left-wing">
+
+                    <path
+                        d="M111 105
+                           C91 94 72 75 49 65
+                           C40 61 32 64 30 74
+                           C28 88 38 98 48 105
+                           C35 105 23 112 24 124
+                           C25 139 40 147 55 148
+                           C52 161 62 171 76 170
+                           C91 169 103 157 114 145
+                           Z"
+                        fill="url(#batWing)"
+                        stroke="#171322"
+                        stroke-width="2"/>
+
+                    <path d="M110 107 Q72 78 31 73"
+                          fill="none" stroke="url(#batWingEdge)"
+                          stroke-width="3" stroke-linecap="round"/>
+
+                    <path d="M108 111 Q63 105 25 123"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M107 116 Q70 133 55 148"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M107 121 Q85 154 76 169"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M85 91 Q68 105 55 125"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M63 83 Q53 99 48 105"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M43 82 Q60 86 76 98"
+                          fill="none" stroke="#d0b4e9"
+                          stroke-width="1" opacity=".45"/>
+
+                    <path d="M39 119 Q60 117 82 126"
+                          fill="none" stroke="#d0b4e9"
+                          stroke-width="1" opacity=".35"/>
+
+                </g>
+
+                <!-- RIGHT WING -->
+                <g class="zynova-wing right-wing">
+
+                    <path
+                        d="M129 105
+                           C149 94 168 75 191 65
+                           C200 61 208 64 210 74
+                           C212 88 202 98 192 105
+                           C205 105 217 112 216 124
+                           C215 139 200 147 185 148
+                           C188 161 178 171 164 170
+                           C149 169 137 157 126 145
+                           Z"
+                        fill="url(#batWing)"
+                        stroke="#171322"
+                        stroke-width="2"/>
+
+                    <path d="M130 107 Q168 78 209 73"
+                          fill="none" stroke="url(#batWingEdge)"
+                          stroke-width="3" stroke-linecap="round"/>
+
+                    <path d="M132 111 Q177 105 215 123"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M133 116 Q170 133 185 148"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M133 121 Q155 154 164 169"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M155 91 Q172 105 185 125"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M177 83 Q187 99 192 105"
+                          class="zynova-wing-detail"/>
+
+                    <path d="M197 82 Q180 86 164 98"
+                          fill="none" stroke="#d0b4e9"
+                          stroke-width="1" opacity=".45"/>
+
+                    <path d="M201 119 Q180 117 158 126"
+                          fill="none" stroke="#d0b4e9"
+                          stroke-width="1" opacity=".35"/>
+
+                </g>
+
+                <!-- HEAD -->
+                <g class="zynova-head">
+
+                    <!-- EARS -->
+                    <path d="M91 48 Q70 29 63 9 Q60 1 69 8
+                             Q87 16 103 35Z"
+                          fill="url(#batEar)"
+                          stroke="#171322" stroke-width="2"/>
+
+                    <path d="M84 34 Q72 20 67 12 Q83 18 95 36Z"
+                          fill="#bd789c" opacity=".7"/>
+
+                    <path d="M148 48 Q169 29 176 9 Q179 1 170 8
+                             Q152 16 136 35Z"
+                          fill="url(#batEar)"
+                          stroke="#171322" stroke-width="2"/>
+
+                    <path d="M155 34 Q167 20 172 12 Q156 18 144 36Z"
+                          fill="#bd789c" opacity=".7"/>
+
+                    <!-- FACE -->
+                    <path
+                        d="M76 62
+                           C75 38 93 24 119 23
+                           C147 22 166 40 165 64
+                           C164 88 146 105 120 106
+                           C94 105 76 87 76 62Z"
+                        fill="url(#batFace)"
+                        stroke="#111321"
+                        stroke-width="2"/>
+
+                    <!-- EYES -->
+                    <g class="zynova-eye-motion">
+                        <g class="zynova-eyes">
+
+                            <path
+                                d="M87 59
+                                   Q98 44 115 52
+                                   Q118 59 112 70
+                                   Q98 77 89 67
+                                   Z"
+                                fill="#ffffff"
+                                stroke="#171322"
+                                stroke-width="1.5"
+                                stroke-linejoin="round"/>
+
+                            <path
+                                d="M153 59
+                                   Q142 44 125 52
+                                   Q122 59 128 70
+                                   Q142 77 151 67
+                                   Z"
+                                fill="#ffffff"
+                                stroke="#171322"
+                                stroke-width="1.5"
+                                stroke-linejoin="round"/>
+
+                            <g class="zynova-pupils">
+
+                                <ellipse cx="103" cy="62"
+                                         rx="3.5" ry="8"
+                                         fill="#171322"/>
+
+                                <ellipse cx="139" cy="62"
+                                         rx="3.5" ry="8"
+                                         fill="#171322"/>
+
+                                <circle class="zynova-eye-glint"
+                                        cx="100" cy="57" r="1.5"/>
+
+                                <circle class="zynova-eye-glint"
+                                        cx="136" cy="57" r="1.5"/>
+
+                            </g>
+                        </g>
+                    </g>
+
+                    <!-- BLACK SMILE LINE -->
+                    <path
+                        class="zynova-mouth"
+                        d="M109 89 Q120 96 131 89"
+                        fill="none"
+                        stroke="#08070b"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+
+                    <!-- LEFT FANG -->
+                    <path
+                        d="M110 89 L113 99 L116 91Z"
+                        fill="#ffffff"
+                        stroke="#d2c8d8"
+                        stroke-width=".6"
+                    />
+
+                    <!-- RIGHT FANG -->
+                    <path
+                        d="M124 91 L127 99 L130 89Z"
+                        fill="#ffffff"
+                        stroke="#d2c8d8"
+                        stroke-width=".6"
+                    />
+
+                </g>
+
+                <!-- CHEST CRYSTAL -->
+                <g class="zynova-gem" filter="url(#batGlow)">
+
+                    <path d="M120 120 L128 127 L120 139 L112 127Z"
+                          fill="url(#batCrystal)"
+                          stroke="#e7d6ff" stroke-width="1"/>
+
+                    <path d="M120 121 L120 135 L115 127Z"
+                          fill="#fff" opacity=".7"/>
+
+                </g>
+
+                <!-- SPARKLES -->
+                <g class="zynova-sparkles zynova-decoration"
+                   fill="#d6bdff" filter="url(#batGlow)">
+
+                    <path d="M35 45 L38 53 L46 56 L38 59 L35 67 L32 59 L24 56 L32 53Z"/>
+
+                    <path d="M202 72 L204 78 L210 80 L204 82 L202 88 L200 82 L194 80 L200 78Z"/>
+
+                    <path d="M186 25 L188 30 L193 32 L188 34 L186 39 L184 34 L179 32 L184 30Z"/>
+
+                </g>
+
+                <g class="zynova-decoration"
+                   fill="#cdb3ff" opacity=".8">
+
+                    <circle cx="51" cy="100" r="1.7"/>
+                    <circle cx="192" cy="120" r="1.8"/>
+                    <circle cx="31" cy="151" r="1.4"/>
+                    <circle cx="207" cy="150" r="1.5"/>
+
+                </g>
+
+            </svg>
+
+            <!-- Kept in the markup for zynova.js compatibility; hidden by CSS. -->
+            <div class="zynova-giggle"
+                 id="zynova-giggle"
+                 aria-hidden="true">
+                Hehehe! 🦇
+            </div>
+
         </div>
 
-    </section>
+    </div>
 
     <p id="notice" role="alert"></p>
 
@@ -696,422 +556,7 @@
 
 </main>
 
-<!-- ZYNOVA: OUTSIDE THE APP AND CHAT PANEL -->
-
-<div
-    id="zynova"
-    class="zynova"
-    role="button"
-    tabindex="0"
-    aria-label="Play with Zynova, your little vampire bat"
-    aria-pressed="false"
->
-
-    <div class="zynova-aura"></div>
-
-    <svg
-        id="zynova-character"
-        class="zynova-character"
-        viewBox="0 0 240 210"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-    >
-
-        <defs>
-
-            <radialGradient id="batFur" cx="35%" cy="25%" r="85%">
-                <stop offset="0%" stop-color="#625a78"/>
-                <stop offset="40%" stop-color="#302d43"/>
-                <stop offset="100%" stop-color="#0c101d"/>
-            </radialGradient>
-
-            <linearGradient id="batFurLight" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#716581"/>
-                <stop offset="100%" stop-color="#171724"/>
-            </linearGradient>
-
-            <radialGradient id="batFace" cx="35%" cy="25%" r="80%">
-                <stop offset="0%" stop-color="#82718f"/>
-                <stop offset="45%" stop-color="#40364e"/>
-                <stop offset="100%" stop-color="#171725"/>
-            </radialGradient>
-
-            <linearGradient id="batWing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#80618e"/>
-                <stop offset="35%" stop-color="#493353"/>
-                <stop offset="75%" stop-color="#211b32"/>
-                <stop offset="100%" stop-color="#101321"/>
-            </linearGradient>
-
-            <linearGradient id="batWingEdge" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#d0b4e9"/>
-                <stop offset="100%" stop-color="#55416e"/>
-            </linearGradient>
-
-            <linearGradient id="batEar" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#a47795"/>
-                <stop offset="100%" stop-color="#21172b"/>
-            </linearGradient>
-
-            <radialGradient id="batCrystal">
-                <stop offset="0%" stop-color="#fff"/>
-                <stop offset="35%" stop-color="#e0caff"/>
-                <stop offset="70%" stop-color="#a477f0"/>
-                <stop offset="100%" stop-color="#4d318a"/>
-            </radialGradient>
-
-            <filter id="batGlow" x="-100%" y="-100%" width="300%" height="300%">
-                <feGaussianBlur stdDeviation="3" result="blur"/>
-                <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-
-            <filter id="batShadow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="4"/>
-            </filter>
-
-        </defs>
-
-        <ellipse cx="120" cy="190" rx="65" ry="7"
-                 fill="#000" opacity=".35" filter="url(#batShadow)"/>
-
-        <!-- BODY -->
-
-        <g class="zynova-body">
-
-            <ellipse cx="120" cy="137" rx="34" ry="43"
-                     fill="url(#batFur)"
-                     stroke="#0a0d19" stroke-width="2"/>
-
-            <path d="M96 112 Q105 100 115 104"
-                  class="zynova-fur-detail"/>
-
-            <path d="M144 109 Q155 119 153 133"
-                  class="zynova-fur-detail"/>
-
-            <path d="M96 137 Q92 151 104 166"
-                  class="zynova-fur-detail"/>
-
-            <path d="M104 124 Q120 115 136 124
-                     Q148 142 135 163
-                     Q120 176 105 163
-                     Q92 143 104 124Z"
-                  fill="#352a43" opacity=".85"/>
-
-            <path d="M108 128 Q120 122 132 128"
-                  fill="none" stroke="#8b739b"
-                  stroke-width="1" opacity=".45"/>
-
-        </g>
-
-        <!-- LEGS -->
-
-        <g class="zynova-legs">
-
-            <g class="zynova-leg front-left-leg">
-
-                <path d="M101 166 Q96 176 99 184 L110 186 L115 179 L112 164Z"
-                      fill="url(#batFurLight)"
-                      stroke="#111321" stroke-width="1.5"/>
-
-                <path d="M100 181 Q88 183 89 190 Q99 196 114 190 L115 185Z"
-                      fill="#382a44"
-                      stroke="#171522" stroke-width="1"/>
-
-                <path class="zynova-claw"
-                      d="M92 190 Q86 193 89 197 Q95 196 98 191Z"/>
-
-                <path class="zynova-claw"
-                      d="M103 191 Q100 196 105 198 Q110 194 109 191Z"/>
-
-                <path class="zynova-claw"
-                      d="M112 189 Q112 195 117 195 Q119 191 115 188Z"/>
-
-            </g>
-
-            <g class="zynova-leg front-right-leg">
-
-                <path d="M139 166 Q144 176 141 184 L130 186 L125 179 L128 164Z"
-                      fill="url(#batFurLight)"
-                      stroke="#111321" stroke-width="1.5"/>
-
-                <path d="M140 181 Q152 183 151 190 Q141 196 126 190 L125 185Z"
-                      fill="#382a44"
-                      stroke="#171522" stroke-width="1"/>
-
-                <path class="zynova-claw"
-                      d="M148 190 Q154 193 151 197 Q145 196 142 191Z"/>
-
-                <path class="zynova-claw"
-                      d="M137 191 Q140 196 135 198 Q130 194 131 191Z"/>
-
-                <path class="zynova-claw"
-                      d="M128 189 Q128 195 123 195 Q121 191 125 188Z"/>
-
-            </g>
-
-        </g>
-
-        <!-- LEFT WING -->
-
-        <g class="zynova-wing left-wing">
-
-            <path
-                d="M111 105
-                   C91 94 72 75 49 65
-                   C40 61 32 64 30 74
-                   C28 88 38 98 48 105
-                   C35 105 23 112 24 124
-                   C25 139 40 147 55 148
-                   C52 161 62 171 76 170
-                   C91 169 103 157 114 145
-                   Z"
-                fill="url(#batWing)"
-                stroke="#171322"
-                stroke-width="2"/>
-
-            <path d="M110 107 Q72 78 31 73"
-                  fill="none" stroke="url(#batWingEdge)"
-                  stroke-width="3" stroke-linecap="round"/>
-
-            <path d="M108 111 Q63 105 25 123"
-                  class="zynova-wing-detail"/>
-
-            <path d="M107 116 Q70 133 55 148"
-                  class="zynova-wing-detail"/>
-
-            <path d="M107 121 Q85 154 76 169"
-                  class="zynova-wing-detail"/>
-
-            <path d="M85 91 Q68 105 55 125"
-                  class="zynova-wing-detail"/>
-
-            <path d="M63 83 Q53 99 48 105"
-                  class="zynova-wing-detail"/>
-
-            <path d="M43 82 Q60 86 76 98"
-                  fill="none" stroke="#d0b4e9"
-                  stroke-width="1" opacity=".45"/>
-
-            <path d="M39 119 Q60 117 82 126"
-                  fill="none" stroke="#d0b4e9"
-                  stroke-width="1" opacity=".35"/>
-
-        </g>
-
-        <!-- RIGHT WING -->
-
-        <g class="zynova-wing right-wing">
-
-            <path
-                d="M129 105
-                   C149 94 168 75 191 65
-                   C200 61 208 64 210 74
-                   C212 88 202 98 192 105
-                   C205 105 217 112 216 124
-                   C215 139 200 147 185 148
-                   C188 161 178 171 164 170
-                   C149 169 137 157 126 145
-                   Z"
-                fill="url(#batWing)"
-                stroke="#171322"
-                stroke-width="2"/>
-
-            <path d="M130 107 Q168 78 209 73"
-                  fill="none" stroke="url(#batWingEdge)"
-                  stroke-width="3" stroke-linecap="round"/>
-
-            <path d="M132 111 Q177 105 215 123"
-                  class="zynova-wing-detail"/>
-
-            <path d="M133 116 Q170 133 185 148"
-                  class="zynova-wing-detail"/>
-
-            <path d="M133 121 Q155 154 164 169"
-                  class="zynova-wing-detail"/>
-
-            <path d="M155 91 Q172 105 185 125"
-                  class="zynova-wing-detail"/>
-
-            <path d="M177 83 Q187 99 192 105"
-                  class="zynova-wing-detail"/>
-
-            <path d="M197 82 Q180 86 164 98"
-                  fill="none" stroke="#d0b4e9"
-                  stroke-width="1" opacity=".45"/>
-
-            <path d="M201 119 Q180 117 158 126"
-                  fill="none" stroke="#d0b4e9"
-                  stroke-width="1" opacity=".35"/>
-
-        </g>
-
-        <!-- HEAD -->
-
-        <g class="zynova-head">
-
-            <!-- EARS -->
-
-            <path d="M91 48 Q70 29 63 9 Q60 1 69 8
-                     Q87 16 103 35Z"
-                  fill="url(#batEar)"
-                  stroke="#171322" stroke-width="2"/>
-
-            <path d="M84 34 Q72 20 67 12 Q83 18 95 36Z"
-                  fill="#bd789c" opacity=".7"/>
-
-            <path d="M148 48 Q169 29 176 9 Q179 1 170 8
-                     Q152 16 136 35Z"
-                  fill="url(#batEar)"
-                  stroke="#171322" stroke-width="2"/>
-
-            <path d="M155 34 Q167 20 172 12 Q156 18 144 36Z"
-                  fill="#bd789c" opacity=".7"/>
-
-            <!-- FACE -->
-
-            <path
-                d="M76 62
-                   C75 38 93 24 119 23
-                   C147 22 166 40 165 64
-                   C164 88 146 105 120 106
-                   C94 105 76 87 76 62Z"
-                fill="url(#batFace)"
-                stroke="#111321"
-                stroke-width="2"/>
-
-            <!-- EYES -->
-
-            <g class="zynova-eye-motion">
-
-                <g class="zynova-eyes">
-
-                    <path
-                        d="M87 59
-                           Q98 44 115 52
-                           Q118 59 112 70
-                           Q98 77 89 67
-                           Z"
-                        fill="#ffffff"
-                        stroke="#171322"
-                        stroke-width="1.5"
-                        stroke-linejoin="round"/>
-
-                    <path
-                        d="M153 59
-                           Q142 44 125 52
-                           Q122 59 128 70
-                           Q142 77 151 67
-                           Z"
-                        fill="#ffffff"
-                        stroke="#171322"
-                        stroke-width="1.5"
-                        stroke-linejoin="round"/>
-
-                    <g class="zynova-pupils">
-
-                        <ellipse cx="103" cy="62"
-                                 rx="3.5" ry="8"
-                                 fill="#171322"/>
-
-                        <ellipse cx="139" cy="62"
-                                 rx="3.5" ry="8"
-                                 fill="#171322"/>
-
-                        <circle class="zynova-eye-glint"
-                                cx="100" cy="57" r="1.5"/>
-
-                        <circle class="zynova-eye-glint"
-                                cx="136" cy="57" r="1.5"/>
-
-                    </g>
-
-                </g>
-
-            </g>
-
-            <!-- BLACK SMILE LINE -->
-
-            <path
-                class="zynova-mouth"
-                d="M109 89 Q120 96 131 89"
-                fill="none"
-                stroke="#08070b"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
-
-            <!-- LEFT FANG -->
-
-            <path
-                d="M110 89 L113 99 L116 91Z"
-                fill="#ffffff"
-                stroke="#d2c8d8"
-                stroke-width=".6"
-            />
-
-            <!-- RIGHT FANG -->
-
-            <path
-                d="M124 91 L127 99 L130 89Z"
-                fill="#ffffff"
-                stroke="#d2c8d8"
-                stroke-width=".6"
-            />
-
-        </g>
-
-        <!-- CHEST CRYSTAL -->
-
-        <g class="zynova-gem" filter="url(#batGlow)">
-
-            <path d="M120 120 L128 127 L120 139 L112 127Z"
-                  fill="url(#batCrystal)"
-                  stroke="#e7d6ff" stroke-width="1"/>
-
-            <path d="M120 121 L120 135 L115 127Z"
-                  fill="#fff" opacity=".7"/>
-
-        </g>
-
-        <!-- SPARKLES -->
-
-        <g class="zynova-sparkles zynova-decoration"
-           fill="#d6bdff" filter="url(#batGlow)">
-
-            <path d="M35 45 L38 53 L46 56 L38 59 L35 67 L32 59 L24 56 L32 53Z"/>
-
-            <path d="M202 72 L204 78 L210 80 L204 82 L202 88 L200 82 L194 80 L200 78Z"/>
-
-            <path d="M186 25 L188 30 L193 32 L188 34 L186 39 L184 34 L179 32 L184 30Z"/>
-
-        </g>
-
-        <g class="zynova-decoration"
-           fill="#cdb3ff" opacity=".8">
-
-            <circle cx="51" cy="100" r="1.7"/>
-            <circle cx="192" cy="120" r="1.8"/>
-            <circle cx="31" cy="151" r="1.4"/>
-            <circle cx="207" cy="150" r="1.5"/>
-
-        </g>
-
-    </svg>
-
-    <div class="zynova-giggle"
-         id="zynova-giggle"
-         aria-hidden="true">
-        Hehehe! 🦇
-    </div>
-
-</div>
-
 <!-- JAVASCRIPT -->
-
 <script src="{{ request.url_for('static', path='/js/voice.js') }}"></script>
 <script src="{{ request.url_for('static', path='/js/cursor-effects.js') }}"></script>
 <script src="{{ request.url_for('static', path='/js/chat.js') }}"></script>
@@ -1119,4 +564,3 @@
 
 </body>
 </html>
-```
