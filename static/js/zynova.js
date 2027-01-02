@@ -1,8 +1,15 @@
+
 /* =====================================================
-   BEACON SUPPORT - ZYNOVA 5.8
+   BEACON SUPPORT - ZYNOVA 5.9
    WRAPPED-WING MIDNIGHT VAMPIRE BABY BAT 🦇💜
 
-   FEATURES:
+   NEW FEATURES:
+   - Double-tap Zynova to flap wings
+   - Magical cursor bubble trail after double-tap
+   - Floating purple and pink bubbles
+   - Smooth bubble fade and float animation
+
+   EXISTING FEATURES:
    - Slim body and smaller head
    - Wrapped resting wings
    - Extra-wide double-tap wing spread
@@ -19,7 +26,6 @@
    - Idle personality
    - Keyboard accessibility
    - Reduced-motion support
-   - No fire effects during double tap
    ===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -66,6 +72,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const WING_ANIMATION_DURATION = 1350;
     const SEND_ANIMATION_DURATION = 650;
+
+    /* CURSOR BUBBLE CONFIGURATION */
+
+    const BUBBLE_INTERVAL = 65;
+    const MAX_ACTIVE_BUBBLES = 35;
+
+    const BUBBLE_COLORS = [
+        "#d9a7ff",
+        "#c69aff",
+        "#f5a6dc",
+        "#ffffff",
+        "#a98aff",
+        "#edc5ff"
+    ];
+
+    let bubbleTrailEnabled = false;
+    let lastBubbleTime = 0;
+
+    const activeBubbles = new Set();
 
     let touching = false;
     let touchTimer = null;
@@ -125,19 +150,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function positionWings() {
 
         if (!head || !leftWing || !rightWing) return;
-
-        /*
-           Final visual order:
-
-           Ground shadow
-           Body
-           Legs
-           Left wing
-           Right wing
-           Head
-           Chest crystal
-           Sparkles
-        */
 
         character.insertBefore(leftWing, head);
         character.insertBefore(rightWing, head);
@@ -474,17 +486,134 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =================================================
+       MAGICAL CURSOR BUBBLES
+       ================================================= */
+
+    function createCursorBubble(x, y) {
+
+        if (
+            !bubbleTrailEnabled ||
+            reducedMotion ||
+            document.hidden
+        ) return;
+
+        if (activeBubbles.size >= MAX_ACTIVE_BUBBLES) {
+            return;
+        }
+
+        const bubble = document.createElement("span");
+
+        const size = 5 + Math.random() * 11;
+
+        const horizontalDrift = (Math.random() - 0.5) * 65;
+        const verticalRise = 35 + Math.random() * 55;
+
+        const duration = 650 + Math.random() * 550;
+
+        const color = randomItem(BUBBLE_COLORS);
+
+        bubble.setAttribute("aria-hidden", "true");
+
+        Object.assign(bubble.style, {
+            position: "fixed",
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${size}px`,
+            height: `${size}px`,
+            borderRadius: "50%",
+            background: `radial-gradient(circle at 30% 25%, #ffffff 0%, ${color} 45%, rgba(180,130,255,.25) 100%)`,
+            border: "1px solid rgba(255,255,255,.65)",
+            boxShadow: `0 0 8px ${color}, 0 0 15px rgba(190,130,255,.35)`,
+            pointerEvents: "none",
+            zIndex: "999999",
+            opacity: "0.9",
+            transform: "translate(-50%, -50%)",
+            willChange: "transform, opacity",
+            contain: "strict"
+        });
+
+        document.body.appendChild(bubble);
+
+        activeBubbles.add(bubble);
+
+        const animation = bubble.animate(
+            [
+                {
+                    transform: "translate(-50%, -50%) scale(.45)",
+                    opacity: 0
+                },
+                {
+                    transform: "translate(-50%, -50%) scale(1)",
+                    opacity: .9,
+                    offset: .18
+                },
+                {
+                    transform:
+                        `translate(calc(-50% + ${horizontalDrift * .5}px), calc(-50% - ${verticalRise * .5}px)) scale(.85)`,
+                    opacity: .65,
+                    offset: .55
+                },
+                {
+                    transform:
+                        `translate(calc(-50% + ${horizontalDrift}px), calc(-50% - ${verticalRise}px)) scale(.15)`,
+                    opacity: 0
+                }
+            ],
+            {
+                duration,
+                easing: "ease-out",
+                fill: "forwards"
+            }
+        );
+
+        animation.onfinish = () => {
+
+            bubble.remove();
+            activeBubbles.delete(bubble);
+
+        };
+
+    }
+
+    function createCursorBubbleTrail(event) {
+
+        if (
+            !bubbleTrailEnabled ||
+            event.pointerType === "touch" ||
+            reducedMotion ||
+            document.hidden
+        ) return;
+
+        const now = performance.now();
+
+        if (now - lastBubbleTime < BUBBLE_INTERVAL) {
+            return;
+        }
+
+        lastBubbleTime = now;
+
+        createCursorBubble(
+            event.clientX,
+            event.clientY
+        );
+    }
+
+    function clearCursorBubbles() {
+
+        activeBubbles.forEach(bubble => {
+            bubble.remove();
+        });
+
+        activeBubbles.clear();
+    }
+
+    /* =================================================
        MAGICAL SEND ANIMATION
        ================================================= */
 
     function playSendAnimation() {
 
         if (document.hidden) return;
-
-        /*
-           Do not interrupt the dramatic double-tap
-           wing animation.
-        */
 
         if (mascot.classList.contains("dragon-roll")) {
             return;
@@ -498,11 +627,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (sendButton) {
             sendButton.classList.remove("send-magic");
         }
-
-        /*
-           Force animation restart so every message
-           can trigger the effect, even when sent quickly.
-        */
 
         void mascot.offsetWidth;
 
@@ -518,12 +642,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 sendButton.classList.add("send-magic");
             }
         }
-
-        /*
-           Remove the temporary class after the short
-           wing flap. The original CSS idle animation
-           takes over and restores wrapped wings.
-        */
 
         sendAnimationTimer = setTimeout(() => {
 
@@ -725,11 +843,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         movementStarted = true;
 
-        /*
-           Wings are controlled by CSS.
-           JavaScript does not animate them.
-        */
-
         restartAnimation(
             body,
             [
@@ -829,7 +942,7 @@ document.addEventListener("DOMContentLoaded", () => {
         movementStarted = false;
     }
 
-    /* MOUSE FOLLOWING EYES */
+    /* MOUSE FOLLOWING EYES + BUBBLES */
 
     document.addEventListener("pointermove", event => {
 
@@ -845,6 +958,10 @@ document.addEventListener("DOMContentLoaded", () => {
             event.clientX,
             event.clientY
         );
+
+        /* Create bubbles after Zynova's double-tap */
+
+        createCursorBubbleTrail(event);
     });
 
     /* AUDIO SYSTEM */
@@ -1005,7 +1122,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mascot.setAttribute("aria-pressed", "false");
 
-        showGiggle(message);
+        /* Enable magical cursor bubbles */
+
+        bubbleTrailEnabled = true;
+
+        showGiggle("Flap flap! Magical bubbles unlocked! 🫧💜");
 
         reactionTimer = setTimeout(() => {
 
@@ -1252,16 +1373,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* CHAT EVENTS */
 
-    /*
-       A message has been sent:
-       - Button bounce
-       - Tiny Zynova wing flap
-       - Purple sparkle trail
-
-       This deliberately does NOT call magicalRoll().
-       The large double-tap wing animation remains separate.
-    */
-
     document.addEventListener(
         "zynova:chat-sent",
         () => {
@@ -1293,6 +1404,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 message.trim()
             ) {
                 showGiggle(message.trim());
+            }
+        },
+
+        bubbles(enabled = true) {
+
+            bubbleTrailEnabled = Boolean(enabled);
+
+            if (!bubbleTrailEnabled) {
+                clearCursorBubbles();
             }
         },
 
@@ -1343,6 +1463,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     sendButton.classList.remove("send-magic");
                 }
 
+                clearCursorBubbles();
+
                 stopDragonMovement();
 
             } else {
@@ -1365,6 +1487,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         clearInterval(idleTimer);
         clearInterval(eyeIdleTimer);
+
+        clearCursorBubbles();
 
         stopEyeMovement();
         stopDragonMovement();
@@ -1390,7 +1514,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startIdleEyeGlances();
 
     console.log(
-        "ZYNOVA 5.8 activated! Magical send animation ready! 🦇💜"
+        "ZYNOVA 5.9 activated! Magical wing flap and cursor bubbles ready! 🦇💜"
     );
 
 });
