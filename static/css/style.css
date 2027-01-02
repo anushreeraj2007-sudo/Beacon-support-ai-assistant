@@ -1967,3 +1967,260 @@ button:focus-visible {
    END — BEACON SUPPORT
    ZYNOVA 6.3 — MIDNIGHT BABY BAT 🦇💜
    ========================================================= */
+
+/* =========================================================
+   BEACON SUPPORT
+   ZYNOVA 6.3 — MIDNIGHT MAGICAL TEXT EFFECTS 🦇💜
+   
+   ADDITIONAL EFFECTS ONLY
+   Existing CSS remains untouched.
+   ========================================================= */
+
+
+/* =========================================================
+   39. MAGICAL USER MESSAGE BOXES
+   ========================================================= */
+
+#chat .msg.user {
+    position: relative;
+    overflow: hidden;
+
+    box-shadow:
+        0 0 12px rgba(167,139,250,.12),
+        0 0 25px rgba(167,139,250,.08),
+        inset 0 0 15px rgba(167,139,250,.06);
+
+    transition:
+        box-shadow .35s ease,
+        border-color .35s ease,
+        transform .35s ease;
+}
+
+#chat .msg.user:hover {
+    border-color: rgba(196,165,255,.7);
+
+    box-shadow:
+        0 0 15px rgba(167,139,250,.3),
+        0 0 30px rgba(167,139,250,.15),
+        inset 0 0 18px rgba(167,139,250,.09);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   40. MAGICAL AI MESSAGE BOXES
+   ========================================================= */
+
+#chat .msg.bot {
+    position: relative;
+
+    box-shadow:
+        0 0 12px rgba(139,92,246,.12),
+        0 0 25px rgba(139,92,246,.06),
+        inset 0 0 18px rgba(139,92,246,.045);
+
+    transition:
+        box-shadow .4s ease,
+        border-color .4s ease,
+        transform .35s ease;
+}
+
+#chat .msg.bot:hover {
+    border-color: rgba(167,139,250,.55);
+
+    box-shadow:
+        0 0 16px rgba(139,92,246,.25),
+        0 0 35px rgba(167,139,250,.12),
+        inset 0 0 20px rgba(139,92,246,.08);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   41. MAGICAL SHIMMER ON MESSAGE BOXES
+   ========================================================= */
+
+#chat .msg.user::before,
+#chat .msg.bot::before {
+    content: "";
+
+    position: absolute;
+
+    top: -100%;
+    left: -150%;
+
+    width: 55%;
+    height: 300%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.045),
+        rgba(196,165,255,.13),
+        transparent
+    );
+
+    transform: rotate(25deg);
+
+    pointer-events: none;
+
+    animation: magicalMessageShimmer 7s ease-in-out infinite;
+}
+
+@keyframes magicalMessageShimmer {
+    0%, 65% {
+        left: -150%;
+    }
+
+    100% {
+        left: 200%;
+    }
+}
+
+
+/* =========================================================
+   42. MESSAGE TEXT GLOW
+   ========================================================= */
+
+#chat .msg.user .bubble {
+    text-shadow:
+        0 0 5px rgba(196,165,255,.12);
+}
+
+#chat .msg.bot .bubble {
+    text-shadow:
+        0 0 5px rgba(180,160,255,.10),
+        0 0 12px rgba(139,92,246,.05);
+}
+
+
+/* =========================================================
+   43. HOW CAN I HELP YOU — MAGICAL HEADING
+   ========================================================= */
+
+#welcome h2 {
+    background: linear-gradient(
+        110deg,
+        #ffffff,
+        #8dece2,
+        #a78bfa,
+        #e5a5ff,
+        #ffffff
+    );
+
+    background-size: 300% 300%;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
+
+    filter:
+        drop-shadow(0 0 5px rgba(40,216,206,.25))
+        drop-shadow(0 0 12px rgba(167,139,250,.25))
+        drop-shadow(0 0 22px rgba(167,139,250,.12));
+
+    animation:
+        welcomeGradient 5s linear infinite,
+        headingMagicalGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes headingMagicalGlow {
+    from {
+        filter:
+            drop-shadow(0 0 5px rgba(40,216,206,.2))
+            drop-shadow(0 0 12px rgba(167,139,250,.2));
+    }
+
+    to {
+        filter:
+            drop-shadow(0 0 9px rgba(40,216,206,.4))
+            drop-shadow(0 0 20px rgba(167,139,250,.4))
+            drop-shadow(0 0 30px rgba(229,139,220,.15));
+    }
+}
+
+
+/* =========================================================
+   44. WELCOME DESCRIPTION — SOFT AURORA GLOW
+   ========================================================= */
+
+#welcome p {
+    text-shadow:
+        0 0 8px rgba(40,216,206,.12),
+        0 0 15px rgba(167,139,250,.08);
+
+    transition:
+        color .35s ease,
+        text-shadow .35s ease;
+}
+
+#welcome:hover p {
+    color: #b9c9e3;
+
+    text-shadow:
+        0 0 9px rgba(40,216,206,.22),
+        0 0 18px rgba(167,139,250,.16);
+}
+
+
+/* =========================================================
+   45. MESSAGE APPEARANCE — MAGICAL ENTRANCE
+   ========================================================= */
+
+#chat .msg {
+    transform-origin: center;
+
+    will-change: opacity, transform;
+
+    transition:
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+
+/* =========================================================
+   46. AI MESSAGE BORDER AURA
+   ========================================================= */
+
+#chat .msg.bot {
+    animation:
+        aiMessageAppear .45s cubic-bezier(.2,.8,.2,1) both,
+        aiBoxAura 4s ease-in-out infinite;
+}
+
+@keyframes aiBoxAura {
+    0%, 100% {
+        border-color: rgba(151,130,220,.22);
+    }
+
+    50% {
+        border-color: rgba(167,139,250,.48);
+    }
+}
+
+
+/* =========================================================
+   47. REDUCED MOTION SUPPORT
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #chat .msg.user::before,
+    #chat .msg.bot::before,
+    #chat .msg.bot,
+    #welcome h2 {
+        animation: none !important;
+    }
+
+    #chat .msg.user,
+    #chat .msg.bot {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   END — MIDNIGHT MAGICAL TEXT EFFECTS 🦇💜
+   ========================================================= */

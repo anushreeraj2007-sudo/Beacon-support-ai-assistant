@@ -1,23 +1,28 @@
 
 /* ==========================================
    BEACON SUPPORT
-   ZYNOVA-ONLY MAGICAL CURSOR EFFECTS
-   MIDNIGHT VIOLET EDITION 🦇💜
+   MIDNIGHT VIOLET MAGICAL CURSOR EFFECTS
+   ZYNOVA 6.0 — CHAT STAGE EDITION 🦇💜
 
    FEATURES:
-   - Particles appear only over Zynova.
-   - No cursor trail across the website.
-   - Magical click ripple around Zynova.
+   - Magical particles throughout the chat stage.
+   - Effects work over chat messages and Zynova.
+   - No cursor effects outside the chat stage.
+   - Magical violet click ripples.
    - Violet and purple particle colours.
    - Smooth particle connections.
    - No decorative bubbles.
-   - Double-tap disables all cursor effects.
-   - Cursor effects reactivate after leaving
-     and re-entering Zynova.
-   - Does not interfere with wing animations.
+   - Double-tapping Zynova disables all effects.
+   - Leaving and re-entering Zynova reactivates effects.
+   - Does not modify Zynova HTML, CSS or JavaScript.
+   - Does not interfere with Zynova's wing animation.
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    // -----------------------------------------
+    // DEVICE AND MOTION SUPPORT
+    // -----------------------------------------
 
     const supportsMouse = window.matchMedia(
         "(hover: hover) and (pointer: fine)"
@@ -31,13 +36,20 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Find Zynova.
+    // -----------------------------------------
+    // FIND CHAT STAGE AND ZYNOVA
+    // -----------------------------------------
+
+    const chatStage = document.querySelector(".chat-stage");
+    const chat = document.getElementById("chat");
     const zynova = document.getElementById("zynova");
 
-    if (!zynova) {
+    if (!chatStage || !chat || !zynova) {
+
         console.warn(
-            "Zynova cursor effects: #zynova was not found."
+            "Cursor effects: chat-stage, #chat or #zynova was not found."
         );
+
         return;
     }
 
@@ -80,9 +92,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const DOUBLE_TAP_DELAY = 350;
 
-    // Cursor effects are disabled after double-tap
-    // until the pointer leaves and re-enters Zynova.
+    // Disabled after double-tap.
     let cursorEffectsDisabled = false;
+
+    // Becomes true after leaving Zynova.
+    let hasLeftZynova = false;
 
     const particles = [];
     const ripples = [];
@@ -130,6 +144,15 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     // -----------------------------------------
+    // CHECK WHETHER POINTER IS IN CHAT STAGE
+    // -----------------------------------------
+
+    function isInsideChatStage(event) {
+
+        return chatStage.contains(event.target);
+    }
+
+    // -----------------------------------------
     // CLEAR ALL CURSOR EFFECTS
     // -----------------------------------------
 
@@ -156,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
-    // DETECT DOUBLE-TAP
+    // DETECT DOUBLE-TAP ON ZYNOVA
     // -----------------------------------------
 
     function handlePointerDown(event) {
@@ -165,6 +188,10 @@ document.addEventListener("DOMContentLoaded", () => {
             event.pointerType !== "mouse" &&
             event.pointerType !== "pen"
         ) {
+            return;
+        }
+
+        if (cursorEffectsDisabled) {
             return;
         }
 
@@ -179,13 +206,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
 
             // DOUBLE-TAP DETECTED!
-            // Immediately disable cursor effects.
 
             cursorEffectsDisabled = true;
 
-            clearCursorEffects();
+            hasLeftZynova = false;
 
             lastTapTime = 0;
+
+            clearCursorEffects();
 
             console.log(
                 "Zynova double-tap: cursor effects disabled 🦇💜"
@@ -297,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
-    // POINTER MOVEMENT — ZYNOVA ONLY
+    // POINTER MOVEMENT — ENTIRE CHAT STAGE
     // -----------------------------------------
 
     function handlePointerMove(event) {
@@ -313,10 +341,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Never generate effects outside chat-stage.
+        if (!isInsideChatStage(event)) {
+
+            active = false;
+
+            return;
+        }
+
         const x = event.clientX;
         const y = event.clientY;
 
-        // First movement after entering Zynova.
+        // First movement inside the chat stage.
         if (!active) {
 
             lastX = x;
@@ -369,12 +405,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
-    // CLICK — ZYNOVA ONLY
+    // CLICK — ENTIRE CHAT STAGE
     // -----------------------------------------
 
     function handleClick(event) {
 
         if (cursorEffectsDisabled) {
+            return;
+        }
+
+        if (!isInsideChatStage(event)) {
             return;
         }
 
@@ -538,7 +578,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function animate() {
 
-        // Safety check.
         if (cursorEffectsDisabled) {
 
             clearCursorEffects();
@@ -546,6 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Clear the entire canvas first.
         ctx.clearRect(
             0,
             0,
@@ -553,6 +593,26 @@ document.addEventListener("DOMContentLoaded", () => {
             height
         );
 
+        // -------------------------------------
+        // CLIP EFFECTS TO CHAT STAGE
+        // -------------------------------------
+
+        const rect = chatStage.getBoundingClientRect();
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.rect(
+            rect.left,
+            rect.top,
+            rect.width,
+            rect.height
+        );
+
+        ctx.clip();
+
+        // Draw connections.
         drawConnections();
 
         // Update and draw particles.
@@ -579,9 +639,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        // Draw magical ripples.
         drawRipples();
 
-        // Continue only while effects exist.
+        ctx.restore();
+
+        // -------------------------------------
+        // CONTINUE ANIMATION WHEN NECESSARY
+        // -------------------------------------
+
         if (
             particles.length > 0 ||
             ripples.length > 0
@@ -604,61 +670,64 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
-    // ATTACH EVENTS TO ZYNOVA ONLY
+    // POINTER MOVEMENT — DOCUMENT LEVEL
     // -----------------------------------------
 
-    // Detect double-tap without preventing
-    // Zynova's own double-tap animation.
-    zynova.addEventListener(
-        "pointerdown",
-        handlePointerDown,
-        { passive: true }
-    );
+    // Events are observed globally, but effects
+    // are generated only inside chat-stage.
 
-    // Cursor movement over Zynova.
-    zynova.addEventListener(
+    document.addEventListener(
         "pointermove",
         handlePointerMove,
         { passive: true }
     );
 
-    // Clicking Zynova creates a ripple,
-    // unless double-tap has disabled effects.
-    zynova.addEventListener(
+    // -----------------------------------------
+    // CLICK — CHAT STAGE ONLY
+    // -----------------------------------------
+
+    document.addEventListener(
         "click",
         handleClick,
         { passive: true }
     );
 
     // -----------------------------------------
-    // POINTER LEAVE — REACTIVATE EFFECTS
+    // DOUBLE-TAP — ZYNOVA ONLY
+    // -----------------------------------------
+
+    zynova.addEventListener(
+        "pointerdown",
+        handlePointerDown,
+        { passive: true }
+    );
+
+    // -----------------------------------------
+    // POINTER LEAVE — ZYNOVA
     // -----------------------------------------
 
     zynova.addEventListener(
         "pointerleave",
         () => {
 
-            active = false;
-
-            // Allow effects again after leaving
-            // Zynova following a double-tap.
+            // Remember that the pointer has left Zynova.
             if (cursorEffectsDisabled) {
 
-                cursorEffectsDisabled = false;
+                hasLeftZynova = true;
 
-                lastTapTime = 0;
-
-                console.log(
-                    "Zynova cursor effects reactivated 🦇💜"
-                );
             }
+
+            // Reset movement tracking.
+            active = false;
+
+            lastTapTime = 0;
 
         },
         { passive: true }
     );
 
     // -----------------------------------------
-    // POINTER ENTER
+    // POINTER ENTER — ZYNOVA
     // -----------------------------------------
 
     zynova.addEventListener(
@@ -666,6 +735,27 @@ document.addEventListener("DOMContentLoaded", () => {
         () => {
 
             active = false;
+
+            // Reactivate only after:
+            // 1. Double-tap disabled the effects.
+            // 2. Pointer left Zynova.
+            // 3. Pointer entered Zynova again.
+
+            if (
+                cursorEffectsDisabled &&
+                hasLeftZynova
+            ) {
+
+                cursorEffectsDisabled = false;
+
+                hasLeftZynova = false;
+
+                lastTapTime = 0;
+
+                console.log(
+                    "Zynova cursor effects reactivated 🦇💜"
+                );
+            }
 
         },
         { passive: true }
@@ -690,8 +780,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     );
 
+    // -----------------------------------------
+    // INITIALIZATION
+    // -----------------------------------------
+
     console.log(
-        "Zynova magical cursor effects activated 🦇💜"
+        "Midnight Violet cursor effects activated throughout chat-stage 🦇💜"
     );
 
 });
