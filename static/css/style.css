@@ -1,14 +1,9 @@
+
 /* =========================================================
    BEACON SUPPORT
    MIDNIGHT AURORA — DARK MODE
-   ZYNOVA 6.2 — MIDNIGHT BABY BAT 🦇💜
-   FIXED INSIDE CHAT PANEL + INDEPENDENT MESSAGE SCROLL
-   NO DECORATIVE BUBBLES
-   ========================================================= */
-
-
-/* =========================================================
-   1. ROOT VARIABLES AND RESET
+   ZYNOVA 6.3 — MIDNIGHT BABY BAT 🦇💜
+   MESSAGE BOXES + ZYNOVA-ONLY CURSOR MAGIC
    ========================================================= */
 
 :root {
@@ -51,7 +46,7 @@ html {
 
 
 /* =========================================================
-   2. BODY AND BACKGROUND
+   1. BODY AND BACKGROUND
    ========================================================= */
 
 body {
@@ -77,7 +72,7 @@ body {
 
 
 /* =========================================================
-   3. AURORA BACKGROUND
+   2. AURORA BACKGROUND
    ========================================================= */
 
 body::before,
@@ -128,7 +123,7 @@ body::after {
 
 
 /* =========================================================
-   4. MAIN APPLICATION
+   3. MAIN APPLICATION
    ========================================================= */
 
 .app {
@@ -182,7 +177,7 @@ body::after {
 
 
 /* =========================================================
-   5. HEADER
+   4. HEADER
    ========================================================= */
 
 header {
@@ -275,19 +270,8 @@ header p {
 
 
 /* =========================================================
-   6. CHAT STAGE — THE IMPORTANT POSITIONING FIX
+   5. CHAT STAGE
    ========================================================= */
-
-/*
-   The chat stage occupies the flexible space between the
-   header and the notice/form.
-
-   Zynova is an absolutely positioned child of this stage.
-   The message list (#chat) scrolls independently underneath.
-
-   overflow:hidden clips Zynova and her wing animation to the
-   chat stage, so she cannot escape behind/outside the app.
-*/
 
 .chat-stage {
     flex: 1 1 auto;
@@ -308,7 +292,7 @@ header p {
 
 
 /* =========================================================
-   7. SCROLLABLE CHAT MESSAGE AREA
+   6. SCROLLABLE CHAT MESSAGE AREA
    ========================================================= */
 
 #chat {
@@ -325,10 +309,6 @@ header p {
     position: relative;
     z-index: 1;
 
-    /*
-       Extra bottom padding prevents the last message from
-       being hidden underneath Zynova.
-    */
     padding: 20px 25px 112px;
 
     overflow-x: hidden;
@@ -356,7 +336,7 @@ header p {
 
 
 /* =========================================================
-   8. WELCOME MESSAGE
+   7. WELCOME MESSAGE
    ========================================================= */
 
 #welcome {
@@ -422,8 +402,15 @@ header p {
 
 
 /* =========================================================
-   9. CURSOR PARTICLES
+   8. CURSOR PARTICLE CANVAS
    ========================================================= */
+
+/*
+   Canvas covers the viewport, but JavaScript creates effects
+   only while the pointer is over Zynova.
+
+   pointer-events:none keeps all buttons and chat controls usable.
+*/
 
 .cursor-particle-canvas {
     position: fixed !important;
@@ -439,16 +426,8 @@ header p {
 
 
 /* =========================================================
-   10. ZYNOVA — ANCHORED INSIDE CHAT STAGE
+   9. ZYNOVA — ANCHORED INSIDE CHAT STAGE
    ========================================================= */
-
-/*
-   IMPORTANT:
-   Do not change this to position:fixed.
-
-   The absolute position is relative to .chat-stage.
-   Scrolling #chat therefore never moves Zynova.
-*/
 
 #zynova.zynova {
     position: absolute !important;
@@ -520,7 +499,7 @@ header p {
 
 
 /* =========================================================
-   11. ZYNOVA SVG DETAILS
+   10. ZYNOVA SVG DETAILS
    ========================================================= */
 
 #zynova-character {
@@ -565,7 +544,7 @@ header p {
 
 
 /* =========================================================
-   12. VIOLET MAGICAL AURA
+   11. VIOLET MAGICAL AURA
    ========================================================= */
 
 #zynova .zynova-aura {
@@ -613,7 +592,7 @@ header p {
 
 
 /* =========================================================
-   13. BAT BODY — BREATHING
+   12. BAT BODY — BREATHING
    ========================================================= */
 
 #zynova .zynova-body {
@@ -632,7 +611,7 @@ header p {
 
 
 /* =========================================================
-   14. BAT HEAD
+   13. BAT HEAD
    ========================================================= */
 
 #zynova .zynova-head {
@@ -652,7 +631,7 @@ header p {
 
 
 /* =========================================================
-   15. EYES AND EYE TRACKING
+   14. EYES AND EYE TRACKING
    ========================================================= */
 
 #zynova .zynova-eye-motion {
@@ -706,7 +685,7 @@ header p {
 
 
 /* =========================================================
-   16. MIDNIGHT BAT WINGS — RESTING MOVEMENT
+   15. MIDNIGHT BAT WINGS — RESTING MOVEMENT
    ========================================================= */
 
 #zynova .zynova-wing {
@@ -742,7 +721,7 @@ header p {
 
 
 /* =========================================================
-   17. EXCITED BAT FLAPPING
+   16. EXCITED BAT FLAPPING
    ========================================================= */
 
 #zynova.excited:not(.dragon-roll) .left-wing {
@@ -765,7 +744,7 @@ header p {
 
 
 /* =========================================================
-   18. HAPPY BAT
+   17. HAPPY BAT
    ========================================================= */
 
 #zynova.idle-happy:not(.dragon-roll) .left-wing {
@@ -788,7 +767,7 @@ header p {
 
 
 /* =========================================================
-   19. MESSAGE SENT — ZYNOVA REACTION
+   18. MESSAGE SENT — ZYNOVA REACTION
    ========================================================= */
 
 #zynova.send-react:not(.dragon-roll):not(.excited) .left-wing {
@@ -815,7 +794,7 @@ header p {
 
 
 /* =========================================================
-   20. SEND BUTTON MAGIC
+   19. SEND BUTTON MAGIC
    ========================================================= */
 
 #send.send-magic {
@@ -831,7 +810,7 @@ header p {
 
 
 /* =========================================================
-   21. CHEST CRYSTAL AND SPARKLES
+   20. CHEST CRYSTAL AND SPARKLES
    ========================================================= */
 
 #zynova .zynova-gem {
@@ -878,7 +857,7 @@ header p {
 
 
 /* =========================================================
-   22. CURIOSITY REACTIONS
+   21. CURIOSITY REACTIONS
    ========================================================= */
 
 #zynova.curious .zynova-head {
@@ -906,7 +885,7 @@ header p {
 
 
 /* =========================================================
-   23. TOUCH AND HOLD REACTIONS
+   22. TOUCH AND HOLD REACTIONS
    ========================================================= */
 
 #zynova.touched .zynova-character {
@@ -930,7 +909,7 @@ header p {
 
 
 /* =========================================================
-   24. IDLE WIGGLE AND HAPPY MOVEMENT
+   23. IDLE WIGGLE AND HAPPY MOVEMENT
    ========================================================= */
 
 #zynova.idle-wiggle .zynova-character {
@@ -954,14 +933,8 @@ header p {
 
 
 /* =========================================================
-   25. DOUBLE TAP — WING FLAPPING ONLY
+   24. DOUBLE TAP — WING FLAPPING ONLY
    ========================================================= */
-
-/*
-   Double-tap triggers the wing-flap animation.
-   No bubbles, floating particles, or pseudo-element effects
-   are generated by these styles.
-*/
 
 #zynova.dragon-roll {
     animation: batTapBounce 1.35s ease-in-out both !important;
@@ -1013,11 +986,8 @@ header p {
 
 
 /* =========================================================
-   26. REMOVE DECORATIVE BUBBLES
+   25. REMOVE DECORATIVE BUBBLES
    ========================================================= */
-
-/* Keep the giggle element in HTML for JavaScript compatibility,
-   but do not display speech bubbles or floating decorations. */
 
 .zynova-giggle,
 #zynova .zynova-giggle,
@@ -1046,8 +1016,6 @@ header p {
     pointer-events: none !important;
 }
 
-/* Remove decorative pseudo-elements, not the SVG artwork. */
-
 #zynova::before,
 #zynova::after,
 #zynova .zynova-character::before,
@@ -1075,7 +1043,7 @@ header p {
 
 
 /* =========================================================
-   27. LEGACY MAGICAL FIRE SUPPORT
+   26. LEGACY MAGICAL FIRE SUPPORT
    ========================================================= */
 
 .zynova-fire {
@@ -1126,8 +1094,14 @@ header p {
 
 
 /* =========================================================
-   28. CHAT MESSAGES — TRANSPARENT TEXT STYLE
+   27. CHAT MESSAGES — ROUNDED MESSAGE BOXES
    ========================================================= */
+
+/*
+   Every user and AI message now has its own visible box.
+   User: violet glass box.
+   AI: midnight glass box with a violet border.
+*/
 
 #chat .msg {
     display: flex;
@@ -1141,36 +1115,66 @@ header p {
     margin: 12px 0;
     gap: 5px;
 
-    padding: 0;
-
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+    padding: 12px 15px;
 
     overflow-wrap: anywhere;
 
+    border-radius: 17px;
+
     animation: messageAppear .25s ease both;
+
+    position: relative;
 }
 
 #chat .msg.user {
     align-self: flex-end;
     align-items: flex-end;
     margin-left: auto;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(126,87,194,.30),
+            rgba(91,62,151,.23)
+        );
+
+    border: 1px solid rgba(180,145,255,.34);
+
+    border-bottom-right-radius: 5px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.14),
+        0 0 15px rgba(167,139,250,.07);
 }
 
 #chat .msg.bot {
     align-self: flex-start;
     align-items: flex-start;
     margin-right: auto;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(28,43,68,.94),
+            rgba(24,34,57,.94)
+        );
+
+    border: 1px solid rgba(151,130,220,.24);
+
+    border-bottom-left-radius: 5px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.16),
+        0 0 14px rgba(139,92,246,.055);
 }
 
 #chat .msg .bubble {
     display: block;
 
-    width: fit-content;
+    width: 100%;
     max-width: 100%;
 
-    padding: 12px 0;
+    padding: 0;
 
     color: #eaf3ff;
 
@@ -1181,63 +1185,22 @@ header p {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 
+    background: transparent !important;
+
     border: none !important;
     border-radius: 0 !important;
-
-    background: transparent !important;
 
     box-shadow: none !important;
 
     position: relative;
-
-    transition: none;
 }
 
 #chat .msg.user .bubble {
-    align-self: flex-end;
-
-    padding: 12px 0;
-
-    min-height: 0;
-
-    color: #8dece2;
-
-    background: transparent !important;
-
-    border: none !important;
-    border-radius: 0 !important;
-
-    box-shadow: none !important;
+    color: #f0eaff;
 }
 
 #chat .msg.bot .bubble {
-    align-self: flex-start;
-
-    padding: 12px 0;
-
     color: #eaf1ff;
-
-    background: transparent !important;
-
-    border: none !important;
-    border-radius: 0 !important;
-
-    box-shadow: none !important;
-}
-
-#chat .msg::before,
-#chat .msg::after,
-#chat .msg .bubble::before,
-#chat .msg .bubble::after {
-    content: none !important;
-    display: none !important;
-}
-
-#chat .msg .bubble:hover,
-#chat .msg.user .bubble:hover,
-#chat .msg.bot .bubble:hover {
-    transform: none !important;
-    box-shadow: none !important;
 }
 
 #chat .msg .meta {
@@ -1247,8 +1210,8 @@ header p {
 
     gap: 8px;
 
-    margin-top: 3px;
-    padding: 0 5px;
+    margin-top: 5px;
+    padding: 0;
 
     color: #91a5bf;
 
@@ -1276,29 +1239,29 @@ header p {
     }
 }
 
-#chat .msg.ai-reply .bubble {
-    animation: aiBubbleAppear .45s cubic-bezier(.2,.8,.2,1) both;
+#chat .msg.ai-reply {
+    animation: aiMessageAppear .45s cubic-bezier(.2,.8,.2,1) both;
 }
 
-@keyframes aiBubbleAppear {
+@keyframes aiMessageAppear {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(8px) scale(.985);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
 
 
 /* =========================================================
-   29. THINKING INDICATOR
+   28. THINKING INDICATOR — SMALL MESSAGE BOX
    ========================================================= */
 
 #chat .msg.typing {
-    width: max-content !important;
+    width: fit-content !important;
     max-width: none !important;
 
     display: flex;
@@ -1309,11 +1272,14 @@ header p {
     flex: 0 0 auto;
 
     margin: 12px 0;
-    padding: 0;
+    padding: 8px 13px;
 
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+    background: rgba(28,43,68,.94) !important;
+
+    border: 1px solid rgba(151,130,220,.24) !important;
+    border-radius: 14px !important;
+
+    box-shadow: 0 5px 16px rgba(0,0,0,.12) !important;
 }
 
 #chat .msg.typing .bubble {
@@ -1331,7 +1297,7 @@ header p {
 
     min-height: 0;
 
-    padding: 8px 0 !important;
+    padding: 0 !important;
 
     white-space: nowrap !important;
 
@@ -1362,16 +1328,6 @@ header p {
     align-items: center;
 
     gap: 5px;
-
-    width: fit-content;
-    padding: 8px 0;
-
-    background: transparent !important;
-
-    border: none !important;
-    border-radius: 0 !important;
-
-    box-shadow: none !important;
 }
 
 .typing span {
@@ -1408,7 +1364,7 @@ header p {
 
 
 /* =========================================================
-   30. RESPONSE AUDIO BUTTON
+   29. RESPONSE AUDIO BUTTON
    ========================================================= */
 
 #chat .play-button {
@@ -1452,7 +1408,7 @@ header p {
 
 
 /* =========================================================
-   31. NOTICE
+   30. NOTICE
    ========================================================= */
 
 #notice {
@@ -1474,7 +1430,7 @@ header p {
 
 
 /* =========================================================
-   32. MESSAGE FORM
+   31. MESSAGE FORM
    ========================================================= */
 
 #form {
@@ -1539,7 +1495,7 @@ header p {
 
 
 /* =========================================================
-   33. SEND BUTTON
+   32. SEND BUTTON
    ========================================================= */
 
 #send {
@@ -1644,7 +1600,7 @@ header p {
 
 
 /* =========================================================
-   34. MICROPHONE BUTTON
+   33. MICROPHONE BUTTON
    ========================================================= */
 
 #mic {
@@ -1771,10 +1727,8 @@ header p {
 
 
 /* =========================================================
-   35. REMOVE DECORATIVE BUTTON BUBBLES
+   34. REMOVE DECORATIVE BUTTON BUBBLES
    ========================================================= */
-
-/* The shine animation uses ::before and is intentionally kept. */
 
 #send::after,
 #mic::after,
@@ -1807,7 +1761,7 @@ header p {
 
 
 /* =========================================================
-   36. ACCESSIBILITY
+   35. ACCESSIBILITY
    ========================================================= */
 
 button:focus-visible {
@@ -1829,7 +1783,7 @@ button:focus-visible {
 
 
 /* =========================================================
-   37. TABLET AND MOBILE
+   36. TABLET AND MOBILE
    ========================================================= */
 
 @media (max-width:700px) {
@@ -1886,22 +1840,11 @@ button:focus-visible {
     }
 
     #chat .msg .bubble {
-        max-width: 100%;
-        padding: 12px 0;
         font-size: 13px;
-    }
-
-    #chat .msg.user .bubble,
-    #chat .msg.bot .bubble {
-        padding: 12px 0;
     }
 
     #chat .msg.typing {
         max-width: none !important;
-    }
-
-    #chat .msg.typing .bubble {
-        padding: 8px 0 !important;
     }
 
     #zynova.zynova {
@@ -1927,7 +1870,7 @@ button:focus-visible {
 
 
 /* =========================================================
-   38. EXTRA SMALL SCREENS
+   37. EXTRA SMALL SCREENS
    ========================================================= */
 
 @media (max-width:380px) {
@@ -1958,15 +1901,6 @@ button:focus-visible {
         max-width: 92%;
     }
 
-    #chat .msg .bubble {
-        padding: 12px 0;
-    }
-
-    #chat .msg.user .bubble,
-    #chat .msg.bot .bubble {
-        padding: 12px 0;
-    }
-
     #zynova.zynova {
         position: absolute !important;
 
@@ -1990,7 +1924,7 @@ button:focus-visible {
 
 
 /* =========================================================
-   39. REDUCED MOTION
+   38. REDUCED MOTION
    ========================================================= */
 
 @media (prefers-reduced-motion:reduce) {
@@ -2031,5 +1965,5 @@ button:focus-visible {
 
 /* =========================================================
    END — BEACON SUPPORT
-   ZYNOVA 6.2 — MIDNIGHT BABY BAT 🦇💜
+   ZYNOVA 6.3 — MIDNIGHT BABY BAT 🦇💜
    ========================================================= */
