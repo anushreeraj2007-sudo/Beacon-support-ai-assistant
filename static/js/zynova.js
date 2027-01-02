@@ -1,32 +1,29 @@
 
 /* =====================================================
-   BEACON SUPPORT - ZYNOVA 6.1
-   WRAPPED-WING MIDNIGHT VAMPIRE BABY BAT 🦇💜
+   BEACON SUPPORT - ZYNOVA 6.2
+   MIDNIGHT VAMPIRE BABY BAT 🦇💜
 
-   UPDATED:
-   - Expanded random cute tap messages
-   - Sweet, funny and magical reactions
+   FIXED AND IMPROVED:
+   - Random cute response on every ordinary tap
+   - Random happy responses when AI replies
+   - Cute messages when sending messages
+   - Double-tap wing flap
+   - Touch-and-hold reactions
+   - Small send and receive jumps
+   - Keyboard accessibility
+   - Safe interaction handling
+   - No floating bubbles
    - No favourite-human or kisses messages
-   - Double-tap Zynova to flap wings
-   - Small magical send animation preserved
-   - Send and receive reactions preserved
-   - NO floating cursor bubbles
-   - NO decorative bubbles after double-tap
 
-   EXISTING FEATURES:
+   PRESERVED:
    - Slim body and smaller head
    - Wrapped resting wings
-   - Extra-wide double-tap wing spread
    - Purple eye details and eye tracking
-   - Natural idle eye glances
    - Natural blinking
    - Gentle breathing
-   - Sharp vampire fangs
-   - Original giggle sounds
-   - Touch and hold reactions
-   - Smart chat reactions
+   - Vampire fangs
+   - Giggle sounds
    - Idle personality
-   - Keyboard accessibility
    - Reduced-motion support
    ===================================================== */
 
@@ -35,15 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const mascot = document.getElementById("zynova");
     const character = document.getElementById("zynova-character");
     const giggle = document.getElementById("zynova-giggle");
-
     const sendButton = document.getElementById("send");
 
     if (!mascot || !character || !giggle) {
         console.warn("Zynova elements not found.");
         return;
     }
-
-    /* ELEMENTS */
 
     const body = character.querySelector(".zynova-body");
     const head = character.querySelector(".zynova-head");
@@ -61,8 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    /* CONFIGURATION */
-
     const MAX_DISTANCE = 190;
     const CLOSE_DISTANCE = 85;
 
@@ -72,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const MAX_EYE_X = 4.2;
     const MAX_EYE_Y = 3.8;
 
-    const WING_ANIMATION_DURATION = 1350;
+    const WING_ANIMATION_DURATION = 1430;
     const SEND_ANIMATION_DURATION = 650;
 
     let touching = false;
@@ -83,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let eyeIdleTimer = null;
     let sendAnimationTimer = null;
     let sendButtonTimer = null;
+    let replyTimer = null;
 
     let lastTapTime = 0;
     let lastTapPosition = null;
@@ -94,8 +87,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let movementStarted = false;
 
     const animations = [];
-
-    /* EYE MOVEMENT STATE */
 
     let targetEyeX = 0;
     let targetEyeY = 0;
@@ -165,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "M148 124 Q154 132 151 140",
             "M96 143 Q99 151 106 156",
             "M143 149 Q137 157 131 159",
-            "M108 165 Q119 171 131 165",
+            "M108 165 Q120 171 131 165",
             "M115 106 Q120 103 125 106",
             "M105 135 Q110 130 115 132",
             "M126 145 Q132 141 137 145"
@@ -215,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
         body.appendChild(fur);
     }
 
-    /* HEAD - 10% SMALLER */
+    /* SMALLER HEAD */
 
     function upgradeHead() {
 
@@ -244,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    /* SHARP VAMPIRE FANGS */
+    /* SHARP FANGS */
 
     function sharpenFangs() {
 
@@ -408,13 +399,9 @@ document.addEventListener("DOMContentLoaded", () => {
         upgradeFace();
     }
 
-    /* BAT PERSONALITY */
-
-    /* Every ordinary tap chooses a random phrase. */
+    /* CUTE PERSONALITY */
 
     const messages = [
-
-        /* Sweet and adorable */
 
         "Eep! You found me! 🦇",
         "Hiii! 💜",
@@ -430,8 +417,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Tiny bat says hello!",
         "Awww, hi there!",
         "Squeaky cuddles! 💜",
-
-        /* Funny little vampire bat */
 
         "Boo! Did I scare you? 👻",
         "I'm just a tiny bat!",
@@ -451,8 +436,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Psst! I have tiny fangs!",
         "Did somebody say snacks?",
 
-        /* Magical Zynova */
-
         "Sprinkling purple magic! ✨",
         "You're glowing today! 💜",
         "A little sparkle for you!",
@@ -466,12 +449,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "Let's make today magical!",
         "Moonlight and bat wings! 🌙",
 
-        /* Extra baby-bat energy */
-
         "Pick me up! 🥺",
         "Pat pat! More attention!",
         "I missed youuu!",
-        "Hehehe, that tickles!",
         "I live for head pats!",
         "Batty little wiggles!",
         "Squeak! More attention!",
@@ -483,7 +463,16 @@ document.addEventListener("DOMContentLoaded", () => {
         "Can we play? 🦇",
         "I'm your little chaos bat!",
         "Eeeee! Happy squeaks!",
-        "Awww, you're back!"
+        "Awww, you're back!",
+        "Wheeee! Again!",
+        "Psst... I'm watching! 👀",
+        "Tiny bat reporting for duty!",
+        "My ears heard a tap!",
+        "One more boop, please!",
+        "Hehe! Surprise!",
+        "I'm full of tiny sparkles!",
+        "Look at my little wings!",
+        "Squeak! That's my happy sound!"
     ];
 
     const happyMessages = [
@@ -492,10 +481,39 @@ document.addEventListener("DOMContentLoaded", () => {
         "My wings are happy!",
         "You're amazing! ✨",
         "Wheeeee! Flap flap!",
-        "Squeak squeak! 💜"
+        "Squeak squeak! 💜",
+        "We did it! Yayyy!",
+        "Happy bat noises!",
+        "Ta-daaa! ✨",
+        "Hehe! That was fun!",
+        "My crystal is sparkling!",
+        "Woohoo! Little celebration!"
+    ];
+
+    const sendMessages = [
+        "Message flying! 🦇",
+        "Wheee! Send it!",
+        "Off it goes! ✨",
+        "Whoosh! 💜",
+        "Sending sparkles with it!",
+        "Zoom zoom!",
+        "Hehe! Another message!",
+        "Bat delivery incoming!"
+    ];
+
+    const replyMessages = [
+        "Here's your answer! 🦇",
+        "Ta-daaa! 💜",
+        "I found something for you!",
+        "Hehe! Answer incoming!",
+        "Look what I discovered! ✨",
+        "Your little bat is helping!",
+        "Squeak! Done!",
+        "A little answer magic!"
     ];
 
     function randomItem(array) {
+
         return array[
             Math.floor(Math.random() * array.length)
         ];
@@ -531,6 +549,37 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
+    /* SEND AND RECEIVE JUMP */
+
+    function jump() {
+
+        if (reducedMotion || document.hidden) return;
+
+        if (typeof mascot.animate === "function") {
+
+            mascot.animate(
+                [
+                    {
+                        transform: "translateY(0) scale(1)"
+                    },
+                    {
+                        transform: "translateY(-9px) scale(1.035)"
+                    },
+                    {
+                        transform: "translateY(2px) scale(.99)"
+                    },
+                    {
+                        transform: "translateY(0) scale(1)"
+                    }
+                ],
+                {
+                    duration: 430,
+                    easing: "cubic-bezier(.2,.8,.3,1)"
+                }
+            );
+        }
+    }
+
     /* MAGICAL SEND ANIMATION */
 
     function playSendAnimation() {
@@ -552,10 +601,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         void mascot.offsetWidth;
 
-        if (sendButton) {
-            void sendButton.offsetWidth;
-        }
-
         if (!reducedMotion) {
 
             mascot.classList.add("send-react");
@@ -563,7 +608,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (sendButton) {
                 sendButton.classList.add("send-magic");
             }
+
+            jump();
         }
+
+        showGiggle(randomItem(sendMessages), false);
 
         sendAnimationTimer = setTimeout(() => {
 
@@ -855,16 +904,18 @@ document.addEventListener("DOMContentLoaded", () => {
     function stopDragonMovement() {
 
         animations.forEach(animation => {
+
             try {
                 animation.cancel();
             } catch (_) {}
+
         });
 
         animations.length = 0;
         movementStarted = false;
     }
 
-    /* MOUSE FOLLOWING EYES - NO BUBBLE GENERATION */
+    /* POINTER FOLLOWING */
 
     document.addEventListener("pointermove", event => {
 
@@ -978,7 +1029,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         giggleTimer = setTimeout(() => {
             giggle.classList.remove("show");
-        }, 1900);
+        }, 2300);
 
         if (playSound) {
             playGiggleSound();
@@ -997,6 +1048,8 @@ document.addEventListener("DOMContentLoaded", () => {
             message || randomItem(happyMessages)
         );
 
+        jump();
+
         clearTimeout(reactionTimer);
 
         reactionTimer = setTimeout(() => {
@@ -1004,9 +1057,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 1800);
     }
 
-    /* MAGICAL DOUBLE WING FLAP */
+    /* SPECIAL DOUBLE-TAP WING FLAP */
 
-    function magicalRoll(message = "Flap flap! ✨🦇") {
+    function magicalRoll() {
 
         clearTimeout(touchTimer);
         clearTimeout(reactionTimer);
@@ -1041,9 +1094,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mascot.setAttribute("aria-pressed", "false");
 
-        /* Floating bubbles are intentionally disabled. */
-
-        showGiggle("Flap flap! Look at my wings! 🦇💜");
+        showGiggle(
+            "Flap flap! Look at my wings! 🦇💜"
+        );
 
         reactionTimer = setTimeout(() => {
 
@@ -1060,7 +1113,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, WING_ANIMATION_DURATION + 80);
     }
 
-    /* DOUBLE TAP DETECTION */
+    /* DOUBLE-TAP DETECTION */
 
     function detectDoubleTap(event) {
 
@@ -1160,6 +1213,10 @@ document.addEventListener("DOMContentLoaded", () => {
             event.button !== 0
         ) return;
 
+        if (event.pointerType === "mouse" && event.detail === 0) {
+            return;
+        }
+
         if (detectDoubleTap(event)) {
 
             magicalRoll();
@@ -1186,7 +1243,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mascot.setAttribute("aria-pressed", "true");
 
-        /* Random cute reaction on every ordinary tap. */
+        /* EVERY ORDINARY TAP GETS A RANDOM MESSAGE. */
 
         showGiggle(randomItem(messages));
 
@@ -1196,7 +1253,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 mascot.classList.add("held");
 
-                showGiggle("Awww! Bat cuddles! 💜");
+                showGiggle(
+                    "Awww! Bat cuddles! 💜"
+                );
             }
 
         }, 700);
@@ -1295,14 +1354,24 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener(
         "zynova:chat-sent",
         () => {
+
             playSendAnimation();
+
         }
     );
 
     document.addEventListener(
         "zynova:reply",
         () => {
-            celebrate("Here's your answer! 🦇");
+
+            clearTimeout(replyTimer);
+
+            celebrate(randomItem(replyMessages));
+
+            replyTimer = setTimeout(() => {
+                mascot.classList.remove("excited");
+            }, 1800);
+
         }
     );
 
@@ -1325,11 +1394,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 showGiggle(message.trim());
             }
         },
-
-        /*
-         * Kept for compatibility with older code.
-         * Floating bubbles are permanently disabled.
-         */
 
         bubbles() {
             return false;
@@ -1368,6 +1432,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearTimeout(reactionTimer);
                 clearTimeout(sendAnimationTimer);
                 clearTimeout(sendButtonTimer);
+                clearTimeout(replyTimer);
 
                 giggle.classList.remove("show");
 
@@ -1388,6 +1453,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 startDragonMovement();
                 startEyeMovement();
+
             }
         }
     );
@@ -1401,6 +1467,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clearTimeout(reactionTimer);
         clearTimeout(sendAnimationTimer);
         clearTimeout(sendButtonTimer);
+        clearTimeout(replyTimer);
 
         clearInterval(idleTimer);
         clearInterval(eyeIdleTimer);
@@ -1429,7 +1496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startIdleEyeGlances();
 
     console.log(
-        "ZYNOVA 6.1 activated! Cute tap reactions enabled. Wing flap enabled. Floating bubbles disabled! 🦇💜"
+        "ZYNOVA 6.2 activated! Cute reactions, magical jumps and wing flaps enabled! 🦇💜"
     );
 
 });
