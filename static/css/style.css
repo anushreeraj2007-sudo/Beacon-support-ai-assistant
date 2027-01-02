@@ -3658,10 +3658,9 @@ header button {
 }
 
 @media (max-width: 600px) {
-    #zynova.zynova {
-        right: 10px !important;
-        bottom: 88px !important;
-    }
+    #chat #zynova {
+    position: fixed !important;
+}
 }
 
 @media (max-width: 380px) {
@@ -3670,5 +3669,229 @@ header button {
         bottom: 84px !important;
         width: 68px;
         height: 72px;
+    }
+}
+/* =====================================================
+   BEACON SUPPORT — ZYNOVA INSIDE CHAT PANEL
+   FINAL POSITIONING FIX
+   ===================================================== */
+
+/* Chat panel becomes Zynova's positioning container */
+
+#chat {
+    position: relative !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    /* Reserve room for Zynova at the bottom */
+    padding-bottom: 110px !important;
+
+    isolation: isolate;
+}
+
+/* Anchor Zynova inside the chat panel */
+
+#chat #zynova.zynova {
+    position: absolute !important;
+
+    top: auto !important;
+    left: auto !important;
+    right: 14px !important;
+    bottom: 14px !important;
+
+    width: 76px !important;
+    height: 80px !important;
+
+    min-width: 76px !important;
+    max-width: 76px !important;
+
+    margin: 0 !important;
+
+    z-index: 30 !important;
+
+    display: block !important;
+
+    pointer-events: auto !important;
+
+    transform-origin: center bottom;
+
+    overflow: visible !important;
+}
+
+/* Keep the SVG animations working */
+
+#chat #zynova .zynova-character {
+    position: relative !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    overflow: visible !important;
+}
+
+/* Speech bubble */
+
+#chat #zynova .zynova-giggle {
+    position: absolute !important;
+
+    right: 65px !important;
+    top: 0 !important;
+
+    z-index: 35 !important;
+
+    pointer-events: none !important;
+}
+
+/* Decorative effects must not block interaction */
+
+#chat #zynova .zynova-aura,
+#chat #zynova .zynova-sparkles,
+#chat #zynova .zynova-decoration,
+#chat #zynova .zynova-fire {
+    pointer-events: none !important;
+}
+
+/* Keep composer above decorative layers */
+
+#form {
+    position: relative !important;
+    z-index: 20 !important;
+}
+
+/* Keep header accessible */
+
+header {
+    position: relative !important;
+    z-index: 20 !important;
+}
+
+/* Mobile positioning */
+
+@media (max-width: 700px) {
+
+    #chat {
+        padding-bottom: 95px !important;
+    }
+
+    #chat #zynova.zynova {
+        position: absolute !important;
+
+        right: 10px !important;
+        bottom: 10px !important;
+
+        width: 64px !important;
+        height: 68px !important;
+
+        min-width: 64px !important;
+        max-width: 64px !important;
+    }
+
+    #chat #zynova .zynova-aura {
+        width: 62px;
+        height: 62px;
+    }
+
+    #chat #zynova .zynova-giggle {
+        right: 55px !important;
+    }
+}
+
+/* Extra-small screens */
+
+@media (max-width: 380px) {
+
+    #chat {
+        padding-bottom: 85px !important;
+    }
+
+    #chat #zynova.zynova {
+        right: 8px !important;
+        bottom: 8px !important;
+
+        width: 56px !important;
+        height: 60px !important;
+
+        min-width: 56px !important;
+        max-width: 56px !important;
+    }
+
+    #chat #zynova .zynova-aura {
+        width: 52px;
+        height: 52px;
+    }
+
+    #chat #zynova .zynova-giggle {
+        right: 48px !important;
+        max-width: 115px;
+    }
+}
+/* ==========================================
+   ZYNOVA – EYE FLOW & ROTATION
+   ========================================== */
+
+.zynova-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+        eyeFlow 3s ease-in-out infinite,
+        eyeRotate 5s ease-in-out infinite;
+}
+
+/* Gentle eye movement */
+@keyframes eyeFlow {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    25% {
+        transform: translateY(-1.5px) scale(1.04);
+    }
+
+    50% {
+        transform: translateY(0) scale(1);
+    }
+
+    75% {
+        transform: translateY(1px) scale(0.98);
+    }
+}
+
+/* Subtle rotation */
+@keyframes eyeRotate {
+    0%, 100% {
+        rotate: 0deg;
+    }
+
+    25% {
+        rotate: -3deg;
+    }
+
+    75% {
+        rotate: 3deg;
+    }
+}
+
+/* Smooth blinking */
+.zynova-eye-shape {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: eyeBlink 5s infinite;
+}
+
+@keyframes eyeBlink {
+    0%, 45%, 48%, 100% {
+        scale: 1 1;
+    }
+
+    46%, 47% {
+        scale: 1 0.08;
+    }
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    .zynova-eye,
+    .zynova-eye-shape {
+        animation: none;
     }
 }
