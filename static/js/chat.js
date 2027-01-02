@@ -1,8 +1,9 @@
-
+```javascript
 /* ==========================================
    BEACON SUPPORT
    Smart Chat + ZYNOVA Interaction
-   DIAGONAL MAGIC SHINE + ZYNOVA 🦇💜
+   DIAGONAL MAGIC SHINE + MESSAGE ANIMATIONS
+   ZYNOVA 6.1 🦇💜
    ========================================== */
 
 const $ = id => document.getElementById(id);
@@ -144,7 +145,7 @@ function replayAnimation(element, className) {
 // ADD CHAT MESSAGE
 // -----------------------------------------
 
-function add(role, text, time, label) {
+function add(role, text, time, label, extraClass = "") {
 
     if (welcome.parentNode) {
         welcome.remove();
@@ -153,6 +154,10 @@ function add(role, text, time, label) {
     const item = document.createElement("div");
 
     item.className = "msg " + role;
+
+    if (extraClass) {
+        item.classList.add(extraClass);
+    }
 
     const bubble = document.createElement("div");
 
@@ -165,7 +170,7 @@ function add(role, text, time, label) {
     meta.className = "meta";
 
     meta.textContent =
-        new Date(time).toLocaleTimeString([], {
+        new Date(time || Date.now()).toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit"
         }) +
@@ -218,6 +223,11 @@ function add(role, text, time, label) {
     item.append(bubble, meta);
 
     chat.append(item);
+
+
+    // -------------------------------------
+    // SMOOTH CHAT SCROLL
+    // -------------------------------------
 
     chat.scrollTo({
         top: chat.scrollHeight,
@@ -287,6 +297,16 @@ async function send(event) {
         message,
         Date.now(),
         kind === "Voice" ? "voice" : ""
+    );
+
+
+    // -------------------------------------
+    // SEND BUTTON MAGIC ANIMATION
+    // -------------------------------------
+
+    replayAnimation(
+        sendButton,
+        "send-magic"
     );
 
 
@@ -369,10 +389,10 @@ async function send(event) {
         const response = add(
             "bot",
             data.reply,
-            data.timestamp
+            data.timestamp || Date.now(),
+            "",
+            "ai-reply"
         );
-
-        response.classList.add("ai-reply");
 
 
         // ---------------------------------
@@ -604,7 +624,9 @@ $("clear").onclick = () => {
     notice("");
 
 
-    // Remove active shine effect.
+    // -------------------------------------
+    // REMOVE ACTIVE SHINE EFFECT
+    // -------------------------------------
 
     clearTimeout(backgroundTimer);
 
@@ -616,25 +638,34 @@ $("clear").onclick = () => {
     );
 
 
-    // Restore welcome screen.
+    // -------------------------------------
+    // RESTORE WELCOME SCREEN
+    // -------------------------------------
 
     chat.replaceChildren(welcome);
 
 
-    // Restore button states.
+    // -------------------------------------
+    // RESTORE BUTTON STATES
+    // -------------------------------------
 
     $("send").disabled = false;
 
     $("mic").disabled = false;
 
-    $("send").classList.remove("sending");
+    $("send").classList.remove(
+        "sending",
+        "send-magic"
+    );
 
     $("mic").classList.remove("listening");
 
     $("form").classList.remove("request-active");
 
 
-    // Preserve microphone SVG.
+    // -------------------------------------
+    // RESTORE MICROPHONE LABEL
+    // -------------------------------------
 
     setButtonLabel(
         $("mic"),
@@ -652,10 +683,16 @@ $("clear").onclick = () => {
     );
 
 
+    // -------------------------------------
+    // RESTORE STATUS
+    // -------------------------------------
+
     $("status").textContent = "AI assistant ready";
 
 
-    // Wake Zynova.
+    // -------------------------------------
+    // WAKE ZYNOVA
+    // -------------------------------------
 
     if (
         window.Zynova &&
@@ -678,3 +715,4 @@ document.addEventListener("DOMContentLoaded", () => {
     $("status").textContent = "AI assistant ready";
 
 });
+```
