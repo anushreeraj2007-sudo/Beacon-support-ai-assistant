@@ -2,8 +2,8 @@
 /* =========================================================
    BEACON SUPPORT
    MIDNIGHT AURORA — DARK MODE
-   ZYNOVA 6.0 — MIDNIGHT BABY BAT 🦇💜
-   COMPLETE STYLESHEET — NO BUTTON OR DOUBLE-TAP BUBBLES
+   ZYNOVA 6.1 — MIDNIGHT BABY BAT 🦇💜
+   FIXED POSITION + NO DECORATIVE BUBBLES
    ========================================================= */
 
 
@@ -41,8 +41,12 @@
 html,
 body {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     margin: 0;
+}
+
+html {
+    overflow: hidden;
 }
 
 
@@ -398,11 +402,16 @@ header p {
 
 
 /* =========================================================
-   9. ZYNOVA 6.0 — MIDNIGHT BABY BAT
+   9. ZYNOVA 6.1 — FIXED BOTTOM-RIGHT POSITION
    ========================================================= */
 
+/*
+   Fixed to the browser viewport, not the chat container.
+   Chat length and scrolling will not move Zynova.
+*/
+
 #zynova.zynova {
-    position: absolute !important;
+    position: fixed !important;
 
     top: auto !important;
     left: auto !important;
@@ -418,9 +427,9 @@ header p {
 
     margin: 0 !important;
 
-    display: block;
+    display: block !important;
 
-    z-index: 20;
+    z-index: 99999 !important;
 
     cursor: pointer;
 
@@ -943,7 +952,7 @@ header p {
 #zynova.dragon-roll {
     animation: midnightBatRoll 1.05s cubic-bezier(.35,.05,.35,1) both !important;
 
-    z-index: 30;
+    z-index: 99999 !important;
 }
 
 #zynova.dragon-roll .zynova-character {
@@ -1030,30 +1039,63 @@ header p {
 
 
 /* =========================================================
-   26.1 NO DOUBLE-TAP BUBBLES
+   26.1 REMOVE ZYNOVA BUBBLES
    ========================================================= */
 
-/* Hide decorative bubble elements attached to Zynova. */
+/* Hide the Zynova speech bubble all the time. */
+
+.zynova-giggle,
+#zynova .zynova-giggle,
+#zynova + .zynova-giggle,
+#zynova ~ .zynova-giggle {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Hide common bubble and particle elements attached to Zynova. */
+
+#zynova .zynova-bubble,
+#zynova .bubble-particle,
+#zynova .zynova-bubble-particle,
+#zynova .bubble-effect,
+#zynova .bubble,
+#zynova .particle,
+#zynova .particle-effect,
+#zynova .floating-bubble,
+#zynova .speech-bubble,
+#zynova .chat-bubble {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    animation: none !important;
+    pointer-events: none !important;
+}
+
+/* Suppress decorative pseudo-elements on Zynova. */
+
+#zynova::before,
+#zynova::after,
+#zynova .zynova-character::before,
+#zynova .zynova-character::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Keep the double-tap animation but remove bubble decorations. */
 
 #zynova.dragon-roll .zynova-bubble,
 #zynova.dragon-roll .bubble-particle,
 #zynova.dragon-roll .zynova-bubble-particle,
 #zynova.dragon-roll .bubble-effect,
-#zynova.dragon-roll .bubble {
+#zynova.dragon-roll .bubble,
+#zynova.dragon-roll .particle,
+#zynova.dragon-roll .floating-bubble {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
     animation: none !important;
-}
-
-/* Prevent pseudo-element bubbles during double-tap. */
-
-#zynova.dragon-roll::before,
-#zynova.dragon-roll::after,
-#zynova.dragon-roll .zynova-character::before,
-#zynova.dragon-roll .zynova-character::after {
-    content: none !important;
-    display: none !important;
 }
 
 
@@ -1157,69 +1199,19 @@ header p {
 
 
 /* =========================================================
-   28. ZYNOVA SPEECH BUBBLE
+   28. ZYNOVA SPEECH BUBBLE — DISABLED
    ========================================================= */
 
 .zynova-giggle {
-    position: absolute;
-
-    right: 65px;
-    top: 0;
-
-    width: max-content;
-    max-width: 135px;
-
-    padding: 7px 10px;
-
-    color: #f0e8ff;
-
-    background: linear-gradient(135deg,#242046,#30234f);
-
-    border: 1px solid rgba(181,151,255,.5);
-    border-radius: 10px;
-
-    font-size: 10px;
-    font-weight: 700;
-
-    box-shadow:
-        0 5px 18px rgba(0,0,0,.3),
-        0 0 13px rgba(167,139,250,.22);
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    transform: translateY(4px) scale(.9);
-
-    transition: .25s ease;
-
-    z-index: 40;
-}
-
-.zynova-giggle.show {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-
-/* Never show the speech bubble during double-tap. */
-
-#zynova.dragon-roll .zynova-giggle,
-#zynova.dragon-roll + .zynova-giggle,
-#zynova.dragon-roll ~ .zynova-giggle {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
-}
-
-#zynova:focus-visible {
-    outline: 2px solid #a78bfa;
-    outline-offset: 4px;
-    border-radius: 12px;
+    pointer-events: none !important;
 }
 
 
 /* =========================================================
-   29. CHAT MESSAGES
+   29. CHAT MESSAGES — NO MESSAGE BUBBLE BACKGROUNDS
    ========================================================= */
 
 #chat .msg {
@@ -1236,9 +1228,9 @@ header p {
 
     padding: 0;
 
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 
     overflow-wrap: anywhere;
 
@@ -1257,13 +1249,15 @@ header p {
     margin-right: auto;
 }
 
+/* Shared message text. */
+
 #chat .msg .bubble {
     display: block;
 
     width: fit-content;
     max-width: 100%;
 
-    padding: 16px 24px;
+    padding: 12px 0;
 
     color: #eaf3ff;
 
@@ -1274,58 +1268,71 @@ header p {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 
-    border-radius: 18px;
+    border: none !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+
+    box-shadow: none !important;
 
     position: relative;
 
-    transition: transform .25s ease, box-shadow .25s ease;
+    transition: none;
 }
+
+/* User message text — no colored bubble. */
 
 #chat .msg.user .bubble {
     align-self: flex-end;
 
-    padding: 17px 25px;
-    min-height: 48px;
+    padding: 12px 0;
 
-    color: #f5ffff;
+    min-height: 0;
 
-    background: linear-gradient(135deg,#087e82,#119f9d,#18b9ad);
+    color: #8dece2;
 
-    border: 1px solid rgba(91,255,231,.24);
-    border-radius: 19px 19px 5px 19px;
+    background: transparent !important;
 
-    box-shadow:
-        0 6px 22px rgba(10,190,175,.15),
-        inset 0 1px 0 rgba(255,255,255,.1);
+    border: none !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
 }
+
+/* AI reply text — no rounded bubble, background or shadow. */
 
 #chat .msg.bot .bubble {
     align-self: flex-start;
 
-    padding: 17px 25px;
+    padding: 12px 0;
 
     color: #eaf1ff;
 
-    background: linear-gradient(145deg,#202e49,#18243b,#1d2944);
+    background: transparent !important;
 
-    border: 1px solid rgba(167,139,250,.17);
-    border-radius: 19px 19px 19px 5px;
+    border: none !important;
+    border-radius: 0 !important;
 
-    box-shadow:
-        0 6px 22px rgba(0,0,0,.15),
-        inset 0 1px 0 rgba(255,255,255,.035);
+    box-shadow: none !important;
 }
 
-#chat .msg .bubble:hover {
-    transform: translateY(-1px);
+/* Prevent message pseudo-elements from creating decorative bubbles. */
+
+#chat .msg::before,
+#chat .msg::after,
+#chat .msg .bubble::before,
+#chat .msg .bubble::after {
+    content: none !important;
+    display: none !important;
 }
 
-#chat .msg.user .bubble:hover {
-    box-shadow: 0 8px 26px rgba(10,190,175,.23);
-}
+/* Disable message bubble hover effects. */
 
+#chat .msg .bubble:hover,
+#chat .msg.user .bubble:hover,
 #chat .msg.bot .bubble:hover {
-    box-shadow: 0 8px 26px rgba(115,100,220,.15);
+    transform: none !important;
+    box-shadow: none !important;
 }
 
 #chat .msg .meta {
@@ -1371,18 +1378,18 @@ header p {
 @keyframes aiBubbleAppear {
     from {
         opacity: 0;
-        transform: translateY(8px) scale(.97);
+        transform: translateY(8px);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
 }
 
 
 /* =========================================================
-   30. THINKING INDICATOR
+   30. THINKING INDICATOR — KEEP TEXT, REMOVE BUBBLE
    ========================================================= */
 
 #chat .msg.typing {
@@ -1398,6 +1405,10 @@ header p {
 
     margin: 12px 0;
     padding: 0;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 #chat .msg.typing .bubble {
@@ -1410,26 +1421,26 @@ header p {
     flex-wrap: nowrap;
 
     width: max-content !important;
-    min-width: 145px;
+    min-width: 0;
     max-width: none !important;
 
-    min-height: 46px;
+    min-height: 0;
 
-    padding: 14px 24px !important;
+    padding: 8px 0 !important;
 
     white-space: nowrap !important;
 
     color: #b9eee9;
 
-    background: linear-gradient(135deg,#1c3048,#202747);
+    background: transparent !important;
 
-    border: 1px solid rgba(40,216,206,.2);
-    border-radius: 15px;
+    border: none !important;
+    border-radius: 0 !important;
 
     font-size: 13px;
     line-height: 1.5;
 
-    box-shadow: 0 0 15px rgba(40,216,206,.07);
+    box-shadow: none !important;
 }
 
 #chat .msg.typing .bubble * {
@@ -1448,12 +1459,14 @@ header p {
     gap: 5px;
 
     width: fit-content;
-    padding: 13px 16px;
+    padding: 8px 0;
 
-    background: #1b2941;
+    background: transparent !important;
 
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border: none !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
 }
 
 .typing span {
@@ -1618,7 +1631,7 @@ header p {
 
 
 /* =========================================================
-   34. SEND BUTTON — NO BUBBLES
+   34. SEND BUTTON
    ========================================================= */
 
 #send {
@@ -1673,6 +1686,8 @@ header p {
     transition: transform .35s ease;
 }
 
+/* Keep the original shine effect. */
+
 #send::before {
     content: "";
 
@@ -1723,7 +1738,7 @@ header p {
 
 
 /* =========================================================
-   35. MICROPHONE BUTTON — NO BUBBLES
+   35. MICROPHONE BUTTON
    ========================================================= */
 
 #mic {
@@ -1779,6 +1794,8 @@ header p {
 
     transition: transform .35s ease;
 }
+
+/* Keep the original shine effect. */
 
 #mic::before {
     content: "";
@@ -1860,23 +1877,71 @@ header p {
 
 
 /* =========================================================
-   35.1 REMOVE DECORATIVE BUBBLES FROM BUTTONS
+   35.1 REMOVE DECORATIVE BUTTON BUBBLES
    ========================================================= */
+
+/*
+   The shine animation uses ::before and is intentionally kept.
+   Remove only decorative bubble-like pseudo-elements and
+   dynamically inserted bubble descendants.
+*/
 
 #send::after,
 #mic::after,
-#clear::after,
+#clear::after {
+    content: none !important;
+    display: none !important;
+}
+
 #send .bubble,
 #mic .bubble,
 #clear .bubble,
 #send .bubble-particle,
 #mic .bubble-particle,
-#clear .bubble-particle {
-    content: none !important;
+#clear .bubble-particle,
+#send .particle,
+#mic .particle,
+#clear .particle,
+#send .floating-bubble,
+#mic .floating-bubble,
+#clear .floating-bubble,
+#send .bubble-effect,
+#mic .bubble-effect,
+#clear .bubble-effect {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
     animation: none !important;
+    pointer-events: none !important;
+}
+
+
+/* =========================================================
+   35.2 GLOBAL DECORATIVE BUBBLE SUPPRESSION
+   ========================================================= */
+
+/*
+   Hide common decorative bubble/particle classes wherever
+   they are inserted in the page.
+
+   This does not target normal text or the button shine.
+*/
+
+.zynova-bubble,
+.zynova-bubble-particle,
+.bubble-particle,
+.bubble-effect,
+.floating-bubble,
+.speech-bubble,
+.particle-effect,
+.chat-particle,
+.magic-bubble,
+.dragon-bubble {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    animation: none !important;
+    pointer-events: none !important;
 }
 
 
@@ -1951,13 +2016,13 @@ button:focus-visible {
 
     #chat .msg .bubble {
         max-width: 100%;
-        padding: 14px 19px;
+        padding: 12px 0;
         font-size: 13px;
     }
 
     #chat .msg.user .bubble,
     #chat .msg.bot .bubble {
-        padding: 15px 20px;
+        padding: 12px 0;
     }
 
     #chat .msg.typing {
@@ -1965,10 +2030,12 @@ button:focus-visible {
     }
 
     #chat .msg.typing .bubble {
-        padding: 13px 21px !important;
+        padding: 8px 0 !important;
     }
 
     #zynova.zynova {
+        position: fixed !important;
+
         width: 64px !important;
         height: 68px !important;
 
@@ -1977,6 +2044,8 @@ button:focus-visible {
 
         right: 8px !important;
         bottom: 8px !important;
+
+        z-index: 99999 !important;
     }
 
     #zynova .zynova-aura {
@@ -1985,7 +2054,7 @@ button:focus-visible {
     }
 
     .zynova-giggle {
-        right: 55px;
+        display: none !important;
     }
 }
 
@@ -2023,15 +2092,17 @@ button:focus-visible {
     }
 
     #chat .msg .bubble {
-        padding: 13px 16px;
+        padding: 12px 0;
     }
 
     #chat .msg.user .bubble,
     #chat .msg.bot .bubble {
-        padding: 14px 17px;
+        padding: 12px 0;
     }
 
     #zynova.zynova {
+        position: fixed !important;
+
         width: 56px !important;
         height: 60px !important;
 
@@ -2040,6 +2111,8 @@ button:focus-visible {
 
         right: 6px !important;
         bottom: 6px !important;
+
+        z-index: 99999 !important;
     }
 
     #zynova .zynova-aura {
@@ -2048,8 +2121,7 @@ button:focus-visible {
     }
 
     .zynova-giggle {
-        right: 48px;
-        max-width: 115px;
+        display: none !important;
     }
 }
 
@@ -2097,5 +2169,5 @@ button:focus-visible {
 
 /* =========================================================
    END — BEACON SUPPORT
-   ZYNOVA 6.0 — MIDNIGHT BABY BAT 🦇💜
+   ZYNOVA 6.1 — MIDNIGHT BABY BAT 🦇💜
    ========================================================= */
