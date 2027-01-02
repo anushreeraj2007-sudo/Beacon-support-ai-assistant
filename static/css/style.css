@@ -2,8 +2,9 @@
 /* =========================================================
    BEACON SUPPORT
    MIDNIGHT AURORA — DARK MODE
-   ZYNOVA 6.3 — MIDNIGHT BABY BAT 🦇💜
+   ZYNOVA 6.4 — MIDNIGHT BABY BAT 🦇💜
    MESSAGE BOXES + ZYNOVA-ONLY CURSOR MAGIC
+   CUTE SPEECH BUBBLE FIX
    ========================================================= */
 
 :root {
@@ -404,13 +405,6 @@ header p {
 /* =========================================================
    8. CURSOR PARTICLE CANVAS
    ========================================================= */
-
-/*
-   Canvas covers the viewport, but JavaScript creates effects
-   only while the pointer is over Zynova.
-
-   pointer-events:none keeps all buttons and chat controls usable.
-*/
 
 .cursor-particle-canvas {
     position: fixed !important;
@@ -985,19 +979,103 @@ header p {
 }
 
 
+
 /* =========================================================
-   25. REMOVE DECORATIVE BUBBLES
+   25. ZYNOVA — CUTE MAGICAL SPEECH BUBBLE 🦇💜
    ========================================================= */
 
-.zynova-giggle,
 #zynova .zynova-giggle,
-#zynova + .zynova-giggle,
-#zynova ~ .zynova-giggle {
-    display: none !important;
+.zynova-giggle {
+    position: absolute !important;
+    right: 50% !important;
+    bottom: calc(100% + 12px) !important;
+    left: auto !important;
+    top: auto !important;
+
+    width: max-content !important;
+    min-width: 100px;
+    max-width: 230px !important;
+
+    padding: 10px 14px !important;
+
+    display: block !important;
+    color: #f7efff !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(40, 29, 68, .98),
+            rgba(22, 28, 53, .98)
+        ) !important;
+
+    border: 1px solid rgba(190, 157, 255, .65) !important;
+    border-radius: 15px !important;
+
+    box-shadow:
+        0 5px 18px rgba(0, 0, 0, .3),
+        0 0 16px rgba(167, 139, 250, .3),
+        inset 0 0 12px rgba(167, 139, 250, .08) !important;
+
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+
     visibility: hidden !important;
     opacity: 0 !important;
+
+    transform: translate(50%, 8px) scale(.92) !important;
+    transform-origin: bottom center;
+
     pointer-events: none !important;
+    z-index: 100 !important;
+
+    transition:
+        opacity .22s ease,
+        transform .22s ease,
+        visibility .22s ease !important;
 }
+
+/* SHOW SPEECH BUBBLE */
+
+#zynova .zynova-giggle.show,
+.zynova-giggle.show {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: translate(50%, 0) scale(1) !important;
+}
+
+/* CUTE SPEECH BUBBLE TAIL */
+
+#zynova .zynova-giggle::after,
+.zynova-giggle::after {
+    content: "";
+    position: absolute;
+
+    right: 50%;
+    bottom: -7px;
+
+    width: 12px;
+    height: 12px;
+
+    background: #241d40;
+
+    border-right: 1px solid rgba(190, 157, 255, .65);
+    border-bottom: 1px solid rgba(190, 157, 255, .65);
+
+    transform: translateX(50%) rotate(45deg);
+    pointer-events: none;
+}
+
+/* =========================================================
+   REMOVE UNWANTED DECORATIVE BUBBLES
+   Keep Zynova's actual speech bubble enabled.
+   ========================================================= */
 
 #zynova .zynova-bubble,
 #zynova .bubble-particle,
@@ -1016,20 +1094,11 @@ header p {
     pointer-events: none !important;
 }
 
-#zynova::before,
-#zynova::after,
-#zynova .zynova-character::before,
-#zynova .zynova-character::after {
-    content: none !important;
-    display: none !important;
-}
-
 .zynova-bubble,
 .zynova-bubble-particle,
 .bubble-particle,
 .bubble-effect,
 .floating-bubble,
-.speech-bubble,
 .particle-effect,
 .chat-particle,
 .magic-bubble,
@@ -1096,12 +1165,6 @@ header p {
 /* =========================================================
    27. CHAT MESSAGES — ROUNDED MESSAGE BOXES
    ========================================================= */
-
-/*
-   Every user and AI message now has its own visible box.
-   User: violet glass box.
-   AI: midnight glass box with a violet border.
-*/
 
 #chat .msg {
     display: flex;
@@ -1964,20 +2027,6 @@ button:focus-visible {
 
 
 /* =========================================================
-   END — BEACON SUPPORT
-   ZYNOVA 6.3 — MIDNIGHT BABY BAT 🦇💜
-   ========================================================= */
-
-/* =========================================================
-   BEACON SUPPORT
-   ZYNOVA 6.3 — MIDNIGHT MAGICAL TEXT EFFECTS 🦇💜
-   
-   ADDITIONAL EFFECTS ONLY
-   Existing CSS remains untouched.
-   ========================================================= */
-
-
-/* =========================================================
    39. MAGICAL USER MESSAGE BOXES
    ========================================================= */
 
@@ -2221,6 +2270,8 @@ button:focus-visible {
     }
 }
 
+
 /* =========================================================
-   END — MIDNIGHT MAGICAL TEXT EFFECTS 🦇💜
+   END — BEACON SUPPORT
+   ZYNOVA 6.4 — MIDNIGHT BABY BAT 🦇💜
    ========================================================= */
