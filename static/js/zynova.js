@@ -1,15 +1,17 @@
 
 /* =====================================================
-   BEACON SUPPORT - ZYNOVA 6.0
+   BEACON SUPPORT - ZYNOVA 6.1
    WRAPPED-WING MIDNIGHT VAMPIRE BABY BAT 🦇💜
 
    UPDATED:
+   - Expanded random cute tap messages
+   - Sweet, funny and magical reactions
+   - No favourite-human or kisses messages
    - Double-tap Zynova to flap wings
+   - Small magical send animation preserved
+   - Send and receive reactions preserved
    - NO floating cursor bubbles
    - NO decorative bubbles after double-tap
-   - NO JavaScript-generated bubbles near buttons
-   - Small magical send animation preserved
-   - Violet sparkle trail CSS effects remain unaffected
 
    EXISTING FEATURES:
    - Slim body and smaller head
@@ -408,17 +410,80 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* BAT PERSONALITY */
 
+    /* Every ordinary tap chooses a random phrase. */
+
     const messages = [
-        "Squeak! 🦇",
-        "Boop! 💜",
-        "Hehe! Little bat here!",
-        "Did you call me? 👀",
-        "Bat hugs incoming!",
-        "Flap flap! ✨",
-        "You're my favourite human!",
+
+        /* Sweet and adorable */
+
+        "Eep! You found me! 🦇",
+        "Hiii! 💜",
+        "Sending you bat hugs!",
+        "Hehe, tickles!",
+        "Stay magical! ✨",
+        "Boop! 🥺",
+        "A tiny hug for you! 🤗",
+        "You make me blush! 💜",
+        "Hehe, I'm shy!",
+        "Don't forget to smile! 🌸",
+        "I'm happy you're here!",
         "Tiny bat says hello!",
-        "Eeeee! That tickles!",
-        "Squeaky cuddles! 💜"
+        "Awww, hi there!",
+        "Squeaky cuddles! 💜",
+
+        /* Funny little vampire bat */
+
+        "Boo! Did I scare you? 👻",
+        "I'm just a tiny bat!",
+        "No biting today… maybe! 🦇",
+        "Fangs for visiting! 😁",
+        "Caught you looking at me!",
+        "I'm too cute to be scary!",
+        "Bat mode: ACTIVATED!",
+        "Can I have a cookie? 🍪",
+        "Squeak squeak! Hehe!",
+        "I'm awake! I'm awake!",
+        "Who's the cutest bat? ME!",
+        "Tiny wings, BIG feelings!",
+        "Hehehe, that tickles!",
+        "Again! Tap me again!",
+        "I'm a little troublemaker!",
+        "Psst! I have tiny fangs!",
+        "Did somebody say snacks?",
+
+        /* Magical Zynova */
+
+        "Sprinkling purple magic! ✨",
+        "You're glowing today! 💜",
+        "A little sparkle for you!",
+        "Magic hugs incoming!",
+        "The moon says hello! 🌙",
+        "A little magic never hurts!",
+        "Midnight sparkle activated!",
+        "Twinkle twinkle! ✨",
+        "Purple magic everywhere!",
+        "Sending a little sunshine!",
+        "Let's make today magical!",
+        "Moonlight and bat wings! 🌙",
+
+        /* Extra baby-bat energy */
+
+        "Pick me up! 🥺",
+        "Pat pat! More attention!",
+        "I missed youuu!",
+        "Hehehe, that tickles!",
+        "I live for head pats!",
+        "Batty little wiggles!",
+        "Squeak! More attention!",
+        "My wings are sleepy!",
+        "Tiny bat, big adventure!",
+        "I need a tiny nap!",
+        "Flap flap! Look at me!",
+        "Hehe, I'm adorable!",
+        "Can we play? 🦇",
+        "I'm your little chaos bat!",
+        "Eeeee! Happy squeaks!",
+        "Awww, you're back!"
     ];
 
     const happyMessages = [
@@ -1121,6 +1186,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mascot.setAttribute("aria-pressed", "true");
 
+        /* Random cute reaction on every ordinary tap. */
+
         showGiggle(randomItem(messages));
 
         touchTimer = setTimeout(() => {
@@ -1204,7 +1271,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         mascot.setAttribute("aria-pressed", "true");
 
-        showGiggle("Squeak! You found me! 🦇");
+        showGiggle(randomItem(messages));
 
         clearTimeout(touchTimer);
 
@@ -1362,7 +1429,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startIdleEyeGlances();
 
     console.log(
-        "ZYNOVA 6.0 activated! Wing flap enabled. Floating bubbles disabled! 🦇💜"
+        "ZYNOVA 6.1 activated! Cute tap reactions enabled. Wing flap enabled. Floating bubbles disabled! 🦇💜"
     );
 
 });
